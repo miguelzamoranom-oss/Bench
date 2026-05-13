@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard Seguros · Chile 2026</title>
+<style>
+:root{
+  --bg:#f5f4ef;--sf:#fafaf7;--sf2:#f1f0ea;--sf3:#e9e7e0;
+  --brd:#dbd9d2;--div:#e4e2da;
+  --txt:#1c1a14;--muted:#7a7870;--faint:#b8b7b1;
+  --pri:#007a7f;--phl:#c8dada;--phlD:#e0eded;
+  --suc:#3a6e1a;--warn:#954014;--gold:#b88d00;--blue:#005e88;
+  --font:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','Courier New',monospace;
+  --r:6px;--r2:10px;
+  --ease:160ms cubic-bezier(.16,1,.3,1);
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.05);
+}
+[data-theme=dark]{
+  --bg:#131210;--sf:#191816;--sf2:#1f1e1b;--sf3:#282620;
+  --brd:#2a2825;--div:#232118;
+  --txt:#d0cec8;--muted:#726f68;--faint:#48463f;
+  --pri:#3d9ba2;--phl:#162e30;--phlD:#1a3335;
+  --suc:#5a9e36;--warn:#bb5a2e;--gold:#d4a82a;--blue:#3a84ae;
+  --sh:0 1px 3px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);font-size:14px;line-height:1.6;overflow-x:hidden}
+button,select,input{cursor:pointer;font:inherit;color:inherit}
+button{background:none;border:none}
+table{border-collapse:collapse;width:100%}
+
+/* SHELL */
+.shell{display:flex;min-height:100dvh}
+
+/* SIDEBAR */
+.side{width:220px;flex-shrink:0;background:var(--sf);border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;overflow-y:auto;z-index:10}
+.side-logo{padding:16px 14px 12px;border-bottom:1px solid var(--div)}
+.logo-nm{font-size:14px;font-weight:800;color:var(--pri);letter-spacing:-.02em}
+.logo-sb{font-size:10px;color:var(--muted);margin-top:1px}
+.side-sec{padding:12px 12px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.cia-list{padding:0 6px;flex:1}
+.cia-btn{width:100%;text-align:left;padding:7px 8px;border-radius:var(--r2);font-size:11px;font-weight:500;
+  color:var(--muted);display:flex;align-items:center;gap:7px;transition:background var(--ease),color var(--ease);
+  border:1px solid transparent;margin-bottom:2px}
+.cia-btn:hover{background:var(--sf2);color:var(--txt)}
+.cia-btn.on{background:var(--phl);color:var(--pri);border-color:var(--pri);font-weight:700}
+.cia-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cia-btn .cnt{margin-left:auto;font-size:9px;background:var(--sf3);border-radius:20px;padding:1px 5px;color:var(--muted)}
+.cia-btn.on .cnt{background:var(--pri);color:white}
+.side-nav{padding:8px 6px;border-top:1px solid var(--div);display:flex;flex-direction:column;gap:2px}
+.nav-btn{width:100%;text-align:left;padding:7px 8px;border-radius:var(--r);font-size:11px;
+  color:var(--muted);display:flex;align-items:center;gap:7px;transition:background var(--ease),color var(--ease)}
+.nav-btn:hover{background:var(--sf2);color:var(--txt)}
+.nav-btn.on{color:var(--pri);background:var(--phlD)}
+.tgl-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--div)}
+.tgl-lbl{font-size:10px;color:var(--muted);flex:1}
+.tgl{width:30px;height:16px;border-radius:20px;background:var(--sf3);border:1px solid var(--brd);position:relative;transition:background var(--ease);cursor:pointer}
+.tgl.on{background:var(--pri)}
+.tgl::after{content:'';position:absolute;left:2px;top:1px;width:12px;height:12px;border-radius:50%;background:white;transition:left var(--ease)}
+.tgl.on::after{left:14px}
+.side-footer{padding:8px 12px;border-top:1px solid var(--div);font-size:9px;color:var(--faint)}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--sf);border-bottom:1px solid var(--brd);padding:0 20px;
+  display:flex;align-items:center;gap:10px;height:50px;flex-shrink:0;flex-wrap:wrap}
+.topbar-t{font-size:14px;font-weight:700;flex:1;min-width:0}
+.topbar-sub{font-size:11px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.pill-a{background:var(--phl);color:var(--pri)}
+.pill-i{background:rgba(0,94,136,.12);color:var(--blue)}
+.pill-f{background:rgba(58,110,26,.12);color:var(--suc)}
+.content{flex:1;overflow-y:auto;padding:20px}
+.pg{display:none}.pg.on{display:block}
+
+/* CARDS */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--brd);border-radius:var(--r2);padding:12px 14px;box-shadow:var(--sh)}
+.kpi-l{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.kpi-v{font-size:22px;font-weight:800;color:var(--pri);line-height:1.1;margin-top:2px}
+.kpi-n{font-size:10px;color:var(--muted);margin-top:2px}
+.sec{background:var(--sf);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
+.sec-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--div);background:var(--sf2);flex-wrap:wrap}
+.sec-t{font-size:12px;font-weight:700;flex:1}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+select.sel{padding:3px 7px;border:1px solid var(--brd);border-radius:var(--r);background:var(--bg);font-size:10px}
+
+/* PLAN CARDS */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;padding:12px}
+.pcard{background:var(--bg);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden}
+.pcard:hover{border-color:var(--pri)}
+.pcard-hdr{padding:8px 12px;background:var(--sf2);border-bottom:1px solid var(--div);display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.pcard-cia{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.pcard-nm{font-size:11px;font-weight:700;margin-top:1px;line-height:1.3}
+.pcard-cli{font-size:10px;color:var(--muted)}
+.pcard-bod{padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pf{display:flex;flex-direction:column}
+.pf-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pf-v{font-size:12px;font-weight:700;color:var(--txt)}
+.prices{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;border-top:1px solid var(--div);padding-top:6px;margin-top:3px}
+.price-box{border:1px solid var(--brd);border-radius:var(--r);padding:5px 6px;text-align:center;background:var(--sf)}
+.price-box-l{font-size:8px;color:var(--muted);text-transform:uppercase}
+.price-box-v{font-size:14px;font-weight:800;color:var(--pri);line-height:1.2}
+.price-box-u{font-size:8px;color:var(--muted)}
+.price-box.best{border-color:var(--suc);background:rgba(58,110,26,.06)}
+.price-box.best .price-box-v{color:var(--suc)}
+.cobs{grid-column:1/-1;border-top:1px solid var(--div);padding-top:6px;margin-top:2px}
+.cob-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
+.cob-item{text-align:center;border-radius:var(--r);padding:3px 2px;background:var(--sf2)}
+.cob-item-l{font-size:8px;color:var(--muted);text-transform:uppercase}
+.cob-item-v{font-size:12px;font-weight:700}
+.c-hi{color:var(--suc)}.c-md{color:var(--gold)}.c-lo{color:var(--warn)}.c-na{color:var(--faint);font-size:9px}
+.var-badge{padding:2px 5px;border-radius:20px;font-size:9px;font-weight:700}
+.var-up{background:rgba(149,64,20,.1);color:var(--warn)}
+.var-dn{background:rgba(58,110,26,.1);color:var(--suc)}
+.pcard-footer{padding:5px 12px 8px;display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid var(--div);background:var(--sf2)}
+
+/* TABLES */
+.wrap{overflow-x:auto}
+.dt{font-size:11px}
+.dt thead th{padding:7px 10px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);border-bottom:2px solid var(--div);white-space:nowrap;
+  cursor:pointer;background:var(--sf2)}
+.dt thead th:hover{color:var(--pri)}
+.dt thead th[data-s=asc]::after{content:' ▲';font-size:7px}
+.dt thead th[data-s=desc]::after{content:' ▼';font-size:7px}
+.dt td{padding:6px 10px;border-bottom:1px solid var(--div);vertical-align:middle;white-space:nowrap}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:var(--sf2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.lo{color:var(--suc);font-weight:700}.hi{color:var(--warn);font-weight:700}.mid{color:var(--pri);font-weight:600}
+.nd{color:var(--faint);font-style:italic;font-size:10px}
+.bar-wrap{width:70px;height:6px;background:var(--sf3);border-radius:3px;overflow:hidden;display:inline-block}
+.bar-fill{height:100%;border-radius:3px;background:var(--pri)}
+
+/* ── RANKING ── */
+.rk-header{padding:16px 0 12px;border-bottom:1.5px solid var(--brd);margin-bottom:16px;
+  display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.rk-title{font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+.rk-title span{color:var(--warn)}
+.rk-sub{font-family:var(--mono);font-size:0.65rem;color:var(--muted);letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+.tier-toggle{display:flex;background:var(--sf2);border:1.5px solid var(--brd);border-radius:var(--r2);overflow:hidden}
+.tier-btn{padding:5px 14px;font-size:10px;font-weight:700;border:none;background:transparent;
+  cursor:pointer;color:var(--muted);transition:all var(--ease);letter-spacing:.04em}
+.tier-btn.on{background:var(--txt);color:var(--bg)}
+.rk-legend{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;
+  background:var(--sf);border:1.5px solid var(--brd);border-radius:var(--r2)}
+.leg-item{display:flex;align-items:center;gap:6px;cursor:pointer;padding:3px 7px;
+  border-radius:4px;border:1.5px solid transparent;user-select:none;transition:all var(--ease)}
+.leg-item:hover{background:var(--sf2)}
+.leg-item.selected{background:var(--sf2);border-color:var(--brd)}
+.leg-item.dimmed{opacity:.3}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-label{font-size:10px;font-weight:700;color:var(--txt);white-space:nowrap}
+.rk-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-start}
+.rk-ctrl-grp{display:flex;flex-direction:column;gap:4px}
+.rk-ctrl-lbl{font-family:var(--mono);font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.rk-selector{position:relative;min-width:200px;max-width:340px}
+.rk-selector-trigger{display:flex;align-items:center;gap:7px;padding:7px 10px;
+  border:1.5px solid var(--brd);border-radius:var(--r2);background:var(--sf);cursor:pointer;user-select:none}
+.rk-selector-trigger:hover,.rk-selector.open .rk-selector-trigger{border-color:var(--pri)}
+.rk-selector.open .rk-selector-trigger{border-radius:var(--r2) var(--r2) 0 0}
+.rk-selector-label{flex:1;font-size:11px;color:var(--txt);font-weight:600}
+.rk-selector-code{font-family:var(--mono);font-size:10px;font-weight:700;
+  background:var(--pri);color:#fff;border-radius:4px;padding:1px 6px}
+.rk-selector-arrow{font-size:9px;color:var(--muted);transition:transform var(--ease)}
+.rk-selector.open .rk-selector-arrow{transform:rotate(180deg)}
+.rk-selector-dropdown{display:none;position:absolute;top:100%;left:0;right:0;z-index:200;
+  background:var(--sf);border:1.5px solid var(--pri);border-top:none;
+  border-radius:0 0 var(--r2) var(--r2);box-shadow:0 8px 24px rgba(0,0,0,.12);
+  max-height:280px;overflow-y:auto}
+.rk-selector.open .rk-selector-dropdown{display:block}
+.rk-list-group{padding:4px 10px 2px;font-size:9px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);background:var(--sf2);border-bottom:1px solid var(--div);position:sticky;top:0}
+.rk-list-item{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:11px;
+  color:var(--muted);cursor:pointer;border-bottom:1px solid var(--div);user-select:none;transition:background var(--ease)}
+.rk-list-item:last-child{border-bottom:none}
+.rk-list-item:hover,.rk-list-item.on{background:var(--phlD);color:var(--pri)}
+.rk-list-item.on{font-weight:700}
+.rk-list-check{font-size:10px;color:transparent;width:11px;flex-shrink:0}
+.rk-list-item.on .rk-list-check{color:var(--pri)}
+.rk-list-code{font-family:var(--mono);font-size:9px;font-weight:700;
+  background:var(--sf3);border:1px solid var(--brd);border-radius:3px;padding:1px 4px;color:var(--muted)}
+.rk-list-item.on .rk-list-code{background:var(--pri);border-color:var(--pri);color:#fff}
+.rk-filter-info{font-family:var(--mono);font-size:10px;color:var(--muted);padding:5px 8px;
+  background:var(--sf2);border-radius:4px;border:1px solid var(--brd);align-self:center}
+.rk-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.rk-card{background:var(--sf);border:1.5px solid var(--brd);border-radius:var(--r2);overflow:hidden}
+.rk-card-head{padding:10px 14px 8px;border-bottom:1px solid var(--div);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rk-card-title{font-size:11px;font-weight:700;color:var(--txt);text-transform:uppercase;letter-spacing:.03em}
+.rk-card-badge{font-family:var(--mono);font-size:9px;color:var(--muted);background:var(--sf2);border:1px solid var(--brd);padding:2px 6px;border-radius:20px}
+.rk-card-body{padding:12px}
+.rk-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.rk-kpi{background:var(--sf);border:1.5px solid var(--brd);border-radius:var(--r2);padding:10px 12px;position:relative;overflow:hidden}
+.rk-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kpi-color,var(--pri))}
+.rk-kpi-company{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.rk-kpi-value{font-size:1.5rem;font-weight:800;color:var(--txt);line-height:1}
+.rk-kpi-label{font-size:10px;color:var(--muted)}
+.rk-section-lbl{font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;margin-top:4px;display:flex;align-items:center;gap:8px}
+.rk-section-lbl::after{content:'';flex:1;height:1px;background:var(--brd)}
+.rk-table{width:100%;border-collapse:collapse;font-size:11px}
+.rk-table thead tr{background:var(--txt)}
+.rk-table th{padding:6px 9px;font-family:var(--mono);font-size:9px;letter-spacing:.07em;
+  text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:400;text-align:left;white-space:nowrap}
+.rk-table td{padding:5px 9px;border-bottom:1px solid var(--div);vertical-align:middle;white-space:nowrap}
+.rk-table tr:last-child td{border-bottom:none}
+.rk-table tr:hover td{background:var(--sf2)}
+.rk-rank-num{font-weight:800;font-size:14px;color:var(--muted);width:26px}
+.rk-rank-1{color:var(--txt)}
+.rk-co-name{font-weight:700;font-size:10px}
+.rk-score-wrap{display:flex;align-items:center;gap:5px}
+.rk-score-bar{width:60px;height:4px;background:var(--sf3);border-radius:2px;overflow:hidden}
+.rk-score-fill{height:100%;border-radius:2px}
+.rk-score-val{font-family:var(--mono);font-size:10px;color:var(--txt);min-width:32px}
+.rk-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block;margin-right:4px}
+.rk-price-table{width:100%;border-collapse:collapse;font-size:10px}
+.rk-price-table th{padding:6px 8px;background:var(--txt);font-family:var(--mono);font-size:9px;
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:400;text-align:right;white-space:nowrap}
+.rk-price-table th:first-child,.rk-price-table th:nth-child(2){text-align:left}
+.rk-price-table td{padding:5px 8px;border-bottom:1px solid var(--div);text-align:right;
+  color:var(--muted);font-family:var(--mono);font-size:10px}
+.rk-price-table td:first-child,.rk-price-table td:nth-child(2){text-align:left}
+.rk-price-table tr:last-child td{border-bottom:none}
+.rk-price-table tr:hover td{background:var(--sf2)}
+.rk-uf{color:var(--txt);font-weight:600}.rk-uf-lo{color:var(--suc)}.rk-uf-hi{color:var(--warn)}
+
+/* Canvas charts */
+.chart-canvas-wrap{position:relative;width:100%}
+canvas.chart{width:100%!important;display:block}
+
+/* Ins detail */
+.ins-hero{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+.ins-info{background:var(--sf);border:1px solid var(--brd);border-radius:var(--r2);padding:16px}
+.ins-name{font-size:20px;font-weight:800}
+.ins-stats{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.ins-stat{text-align:center;flex:1;min-width:60px}
+.ins-stat-v{font-size:18px;font-weight:800;color:var(--pri)}
+.ins-stat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ins-radar-box{background:var(--sf);border:1px solid var(--brd);border-radius:var(--r2);padding:12px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:var(--faint);text-align:center;gap:6px}
+
+/* ── COBERTURA FILTER PANEL ── */
+.cob-filter-panel{
+  background:var(--sf);border:1.5px solid var(--brd);border-radius:var(--r2);
+  padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh);
+}
+.cob-filter-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;
+}
+.cob-filter-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 20px;
+}
+.cob-filter-item{display:flex;flex-direction:column;gap:6px;}
+.cob-filter-label{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:600;color:var(--txt);
+}
+.cob-filter-label span.cob-tag{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  padding:1px 6px;border-radius:10px;color:#fff;
+}
+.cob-filter-val{
+  font-family:var(--mono);font-size:10px;color:var(--pri);font-weight:700;
+}
+/* Slider */
+.cob-slider-wrap{position:relative;height:20px;display:flex;align-items:center;}
+.cob-slider{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;
+  border-radius:2px;background:var(--sf3);outline:none;cursor:pointer;
+  border:1px solid var(--brd);
+}
+.cob-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--pri);cursor:pointer;border:2px solid var(--sf);
+  box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.cob-slider::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:var(--pri);
+  cursor:pointer;border:2px solid var(--sf);
+}
+/* Company filter chips */
+.cob-cia-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.cob-cia-chip{
+  padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;
+  border:1.5px solid var(--brd);background:var(--bg);color:var(--muted);
+  cursor:pointer;transition:all var(--ease);user-select:none;
+}
+.cob-cia-chip.on{color:#fff;border-color:transparent;}
+/* Results summary */
+.cob-results-bar{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--sf2);border-radius:var(--r);margin-bottom:10px;
+  font-size:11px;color:var(--muted);flex-wrap:wrap;
+}
+.cob-results-count{
+  font-family:var(--mono);font-weight:700;font-size:13px;color:var(--pri);
+}
+.cob-reset-btn{
+  margin-left:auto;padding:3px 10px;border-radius:20px;
+  border:1.5px solid var(--brd);background:var(--bg);
+  font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;
+  transition:all var(--ease);
+}
+.cob-reset-btn:hover{border-color:var(--warn);color:var(--warn);}
+/* Highlight best */
+.dt tr.cob-highlight td{background:rgba(58,110,26,.06)!important;}
+.cob-badge-best{
+  display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;
+  font-weight:700;background:rgba(58,110,26,.15);color:var(--suc);
+  margin-left:4px;vertical-align:middle;
+}
+
+/* search */
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap svg{position:absolute;left:9px;color:var(--faint);pointer-events:none}
+.search{padding:4px 9px 4px 28px;border:1px solid var(--brd);border-radius:20px;background:var(--bg);font-size:11px;min-width:150px}
+
+@media(max-width:800px){
+  .rk-grid-2{grid-template-columns:1fr}
+  .ins-hero{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .side{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .rk-controls{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="side">
+  <div class="side-logo">
+    <div class="logo-nm">⬡ HealthBenchmark</div>
+    <div class="logo-sb">Seguros Complementarios · Chile 2026</div>
+  </div>
+  <div class="side-sec">Compañías</div>
+  <nav class="cia-list" id="ciaList"></nav>
+  <nav class="side-nav">
+    <button class="nav-btn on" data-pg="p0">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Visión de Mercado
+    </button>
+    <button class="nav-btn" data-pg="p1">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      Comparador Precios
+    </button>
+    <button class="nav-btn" data-pg="p2">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Comparador Coberturas
+    </button>
+    <button class="nav-btn" data-pg="pRanking">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Ranking por Tier
+    </button>
+  </nav>
+  <div class="tgl-row">
+    <span class="tgl-lbl">Modo oscuro</span>
+    <button class="tgl" id="tglDark"></button>
+  </div>
+  <div class="side-footer">Precios en UF/mes · Solo referencial</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="flex:1;min-width:0">
+      <div class="topbar-t" id="topTitle">Visión de Mercado</div>
+      <div class="topbar-sub" id="topSub">36 planes · 8 aseguradoras</div>
+    </div>
+    <div class="search-wrap">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="globalSearch" class="search" placeholder="Buscar plan, clínica…"/>
+    </div>
+    <select class="sel" id="prevFilter"><option value="">Toda previsión</option><option>Ambas</option><option>Isapre</option><option>Fonasa</option></select>
+    <span class="pill pill-a" id="planCount">36 planes</span>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE 0: MERCADO -->
+    <div class="pg on" id="p0">
+      <div class="kpis" id="kpiRow"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+        <div class="sec">
+          <div class="sec-hdr"><span class="sec-t">Prima promedio por aseguradora (UF/mes)</span></div>
+          <div style="padding:12px"><div class="chart-canvas-wrap"><canvas class="chart" id="chBar" height="200"></canvas></div></div>
+        </div>
+        <div class="sec">
+          <div class="sec-hdr"><span class="sec-t">Cobertura ambulatoria Fonasa promedio (%)</span></div>
+          <div style="padding:12px"><div class="chart-canvas-wrap"><canvas class="chart" id="chCob" height="200"></canvas></div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-hdr">
+          <span class="sec-t">Todos los planes</span>
+          <div class="ctrl">
+            <select class="sel" id="sortBy"><option value="">Ordenar…</option><option value="precioU_asc">Precio ↑</option><option value="precioU_desc">Precio ↓</option><option value="cap_desc">Capital ↓</option><option value="cobAF_desc">Cob. Amb. ↓</option></select>
+          </div>
+        </div>
+        <div class="plan-grid" id="allPlans"></div>
+      </div>
+    </div>
+
+    <!-- PAGE 1: PRECIOS -->
+    <div class="pg" id="p1">
+      <div class="sec">
+        <div class="sec-hdr"><span class="sec-t">Comparador de Precios</span><span class="sec-t" style="font-weight:400;font-size:10px;color:var(--muted)" id="tblCnt"></span></div>
+        <div class="wrap"><table class="dt" id="tblComp">
+          <thead><tr>
+            <th data-col="cia">Aseguradora</th><th data-col="cli">Clínica</th><th data-col="nombre">Plan</th>
+            <th data-col="prev">Previsión</th><th data-col="cap" class="num">Capital UF</th>
+            <th data-col="ded" class="num">Deducible</th><th data-col="bmeI" class="num">BME Isapre</th>
+            <th data-col="bmeF" class="num">BME Fonasa</th><th data-col="precioD" class="num">P. Desde</th>
+            <th data-col="precioU" class="num">P. Titular</th><th data-col="precioDo" class="num">P. Doble</th>
+            <th data-col="precioF" class="num">P. Familiar</th><th data-col="varProm" class="num">Var.</th>
+          </tr></thead><tbody id="tbComp"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: COBERTURAS -->
+    <div class="pg" id="p2">
+
+      <!-- FILTER PANEL -->
+      <div class="cob-filter-panel">
+        <div class="cob-filter-title">
+          <span>🔍 Filtrar por Cobertura</span>
+          <button class="cob-reset-btn" onclick="resetCobFilters()">↺ Limpiar filtros</button>
+        </div>
+
+        <!-- Company chips -->
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Aseguradora</div>
+          <div class="cob-cia-chips" id="cobCiaChips"></div>
+        </div>
+
+        <!-- Coverage sliders -->
+        <div class="cob-filter-grid">
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>🏥 Ambulatorio mín.</span>
+              <span class="cob-filter-val" id="sliderAmbVal">0%</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderAmb" min="0" max="100" step="5" value="0"
+                oninput="updateCobSlider('Amb',this.value)">
+            </div>
+          </div>
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>🏨 Hospitalización mín.</span>
+              <span class="cob-filter-val" id="sliderHospVal">0%</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderHosp" min="0" max="100" step="5" value="0"
+                oninput="updateCobSlider('Hosp',this.value)">
+            </div>
+          </div>
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>🤱 Maternidad mín.</span>
+              <span class="cob-filter-val" id="sliderMatVal">0%</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderMat" min="0" max="100" step="5" value="0"
+                oninput="updateCobSlider('Mat',this.value)">
+            </div>
+          </div>
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>🚨 Urgencia mín.</span>
+              <span class="cob-filter-val" id="sliderUrgVal">0%</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderUrg" min="0" max="100" step="5" value="0"
+                oninput="updateCobSlider('Urg',this.value)">
+            </div>
+          </div>
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>💰 Capital mínimo (UF)</span>
+              <span class="cob-filter-val" id="sliderCapVal">0 UF</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderCap" min="0" max="1500" step="50" value="0"
+                oninput="updateCobSlider('Cap',this.value)">
+            </div>
+          </div>
+          <div class="cob-filter-item">
+            <div class="cob-filter-label">
+              <span>💵 Precio titular máx. (UF)</span>
+              <span class="cob-filter-val" id="sliderPrecioVal">Sin límite</span>
+            </div>
+            <div class="cob-slider-wrap">
+              <input type="range" class="cob-slider" id="sliderPrecio" min="0" max="300" step="5" value="300"
+                oninput="updateCobSlider('Precio',this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Previsión + Urgencia toggle -->
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px;">Sistema Previsional</div>
+            <div style="display:flex;gap:5px;">
+              <button class="cob-cia-chip on" id="prevChipAmbas" onclick="setCobPrev('','prevChipAmbas')">Ambas</button>
+              <button class="cob-cia-chip" id="prevChipIsapre" onclick="setCobPrev('Isapre','prevChipIsapre')">Isapre</button>
+              <button class="cob-cia-chip" id="prevChipFonasa" onclick="setCobPrev('Fonasa','prevChipFonasa')">Fonasa</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px;">Urgencia</div>
+            <div style="display:flex;gap:5px;">
+              <button class="cob-cia-chip on" id="urgChipAll" onclick="setCobUrg('all','urgChipAll')">Todos</button>
+              <button class="cob-cia-chip" id="urgChipSi" onclick="setCobUrg('si','urgChipSi')">Con urgencia</button>
+              <button class="cob-cia-chip" id="urgChipNo" onclick="setCobUrg('no','urgChipNo')">Sin urgencia</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px;">Maternidad</div>
+            <div style="display:flex;gap:5px;">
+              <button class="cob-cia-chip on" id="matChipAll" onclick="setCobMat('all','matChipAll')">Todos</button>
+              <button class="cob-cia-chip" id="matChipSi" onclick="setCobMat('si','matChipSi')">Con maternidad</button>
+            </div>
+          </div>
+          <div style="margin-left:auto;">
+            <select class="sel" id="prevCob" onchange="renderCobTable()">
+              <option value="">Ver: Fonasa + Isapre</option>
+              <option value="F">Ver: Fonasa</option>
+              <option value="I">Ver: Isapre</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS BAR -->
+      <div class="cob-results-bar" id="cobResultsBar">
+        <span class="cob-results-count" id="cobCount">36</span>
+        <span>planes encontrados</span>
+        <span id="cobActiveFilters" style="color:var(--pri);font-weight:600;font-size:10px;"></span>
+      </div>
+
+      <!-- TABLE -->
+      <div class="sec">
+        <div class="sec-hdr">
+          <span class="sec-t">Coberturas por Plan</span>
+          <span class="sec-t" style="font-weight:400;font-size:10px;color:var(--muted)" id="cobSortHint">Haz clic en columna para ordenar</span>
+        </div>
+        <div class="wrap"><table class="dt" id="tblCob">
+          <thead><tr>
+            <th data-col="cia">Aseguradora</th><th data-col="cli">Clínica</th><th data-col="nombre">Plan</th>
+            <th data-col="cobAF" class="num">Ambulatorio</th><th data-col="cobHF" class="num">Hospitalización</th>
+            <th data-col="cobMF" class="num">Maternidad</th><th data-col="cobUF" class="num">Urgencia</th>
+            <th data-col="cap" class="num">Capital UF</th><th data-col="precioU" class="num">P. Titular</th>
+          </tr></thead><tbody id="tbCob"></tbody>
+        </table></div>
+      </div>
+
+      <!-- CHARTS -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+        <div class="sec"><div class="sec-hdr"><span class="sec-t">Coberturas promedio Fonasa (%)</span></div>
+          <div style="padding:12px"><canvas class="chart" id="chRadar" height="200"></canvas></div></div>
+        <div class="sec"><div class="sec-hdr"><span class="sec-t">Cobertura Ambulatoria vs Precio Titular</span></div>
+          <div style="padding:12px"><canvas class="chart" id="chScatter" height="200"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- PAGE INSURER -->
+    <div class="pg" id="pIns">
+      <div class="ins-hero">
+        <div class="ins-info">
+          <div id="insName" class="ins-name"></div>
+          <div id="insStats" class="ins-stats"></div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap" id="insClinics"></div>
+        </div>
+        <div class="ins-radar-box"><canvas class="chart" id="insRadar" height="200"></canvas></div>
+      </div>
+      <div class="sec">
+        <div class="sec-hdr"><span class="sec-t" id="insPlanTitle">Planes</span></div>
+        <div class="plan-grid" id="insPlans"></div>
+      </div>
+    </div>
+
+    <!-- PAGE RANKING -->
+    <div class="pg" id="pRanking">
+      <div class="rk-header">
+        <div>
+          <div class="rk-title">Ranking <span>Tier</span></div>
+          <div class="rk-sub">Scores por tipo · Mayo 2026</div>
+        </div>
+        <div class="tier-toggle">
+          <button class="tier-btn on" onclick="setTier(1,this)">TIER 1</button>
+          <button class="tier-btn" onclick="setTier(2,this)">TIER 2</button>
+          <button class="tier-btn" onclick="setTier('Multiclinica',this)">MULTICLINICA</button>
+        </div>
+      </div>
+      <div class="rk-legend" id="rkLegend"></div>
+      <div class="rk-kpi-row" id="rkKpiRow"></div>
+      <div class="rk-controls">
+        <div class="rk-ctrl-grp">
+          <span class="rk-ctrl-lbl">Tipo de Ranking</span>
+          <div class="rk-selector" id="rkTipoSelector">
+            <div class="rk-selector-trigger" onclick="rkToggleSelector('rkTipoSelector')">
+              <span class="rk-selector-label" id="rkTipoLabel">Estándar</span>
+              <span class="rk-selector-code" id="rkTipoCodigo">Estándar</span>
+              <span class="rk-selector-arrow">▼</span>
+            </div>
+            <div class="rk-selector-dropdown" id="rkTipoSelect">
+              <div class="rk-list-item on" onclick="rkSetTipo('Estandar',this,'Estándar','Estándar')"><span class="rk-list-check">✓</span> Estándar</div>
+              <div class="rk-list-item" onclick="rkSetTipo('Venta',this,'Venta','Venta')"><span class="rk-list-check">✓</span> Venta</div>
+              <div class="rk-list-item" onclick="rkSetTipo('Retención',this,'Retención','Retención')"><span class="rk-list-check">✓</span> Retención</div>
+              <div class="rk-list-item" onclick="rkSetTipo('Análisis Técnico',this,'Análisis Técnico','An. Técnico')"><span class="rk-list-check">✓</span> Análisis Técnico</div>
+              <div class="rk-list-item" onclick="rkSetTipo('Propuesta',this,'Propuesta','Propuesta')"><span class="rk-list-check">✓</span> Propuesta</div>
+            </div>
+          </div>
+        </div>
+        <div class="rk-ctrl-grp">
+          <span class="rk-ctrl-lbl">Tipo de Familia / Segmento</span>
+          <div class="rk-selector" id="rkSegSelector">
+            <div class="rk-selector-trigger" onclick="rkToggleSelector('rkSegSelector')">
+              <span class="rk-selector-label" id="rkSegLabel">Familia Nuclear 2 · 2 Personas (42 y 32 Años)</span>
+              <span class="rk-selector-code" id="rkSegCodigo">FN2</span>
+              <span class="rk-selector-arrow">▼</span>
+            </div>
+            <div class="rk-selector-dropdown" id="rkSegSelect">
+              <div class="rk-list-group">Familia Nuclear</div>
+              <div class="rk-list-item on" onclick="rkSetSeg('FN2',this,'Familia Nuclear 2 · 2 Personas (42 y 32 Años)','FN2')"><span class="rk-list-check">✓</span><span class="rk-list-code">FN2</span> Familia Nuclear 2 · 2 Personas (42 y 32 Años)</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FN3',this,'Familia Nuclear 3 · 3 Personas (42, 32, 8 Años)','FN3')"><span class="rk-list-check">✓</span><span class="rk-list-code">FN3</span> Familia Nuclear 3 · 3 Personas (42, 32, 8 Años)</div>
+              <div class="rk-list-group">Familia Extendida</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FE2',this,'Familia Extendida 2 · 2 Personas (45 y 46 Años)','FE2')"><span class="rk-list-check">✓</span><span class="rk-list-code">FE2</span> Familia Extendida 2 · 2 Personas (45 y 46 Años)</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FE3',this,'Familia Extendida 3 · 3 Personas (45, 46, 18 Años)','FE3')"><span class="rk-list-check">✓</span><span class="rk-list-code">FE3</span> Familia Extendida 3 · 3 Personas (45, 46, 18 Años)</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FE4',this,'Familia Extendida 4 · 4 Personas (45, 46, 18, 69 Años)','FE4')"><span class="rk-list-check">✓</span><span class="rk-list-code">FE4</span> Familia Extendida 4 · 4 Personas (45, 46, 18, 69 Años)</div>
+              <div class="rk-list-group">Familia Juvenil</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FJ2',this,'Familia Juvenil 2 · 2 Personas (28 y 30 Años)','FJ2')"><span class="rk-list-check">✓</span><span class="rk-list-code">FJ2</span> Familia Juvenil 2 · 2 Personas (28 y 30 Años)</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FJ3',this,'Familia Juvenil 3 · 3 Personas (28, 30, 4 Años)','FJ3')"><span class="rk-list-check">✓</span><span class="rk-list-code">FJ3</span> Familia Juvenil 3 · 3 Personas (28, 30, 4 Años)</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FJ4',this,'Familia Juvenil 4 · 4 Personas (28, 30, 4, 10 Años)','FJ4')"><span class="rk-list-check">✓</span><span class="rk-list-code">FJ4</span> Familia Juvenil 4 · 4 Personas (28, 30, 4, 10 Años)</div>
+              <div class="rk-list-group">Familia Adulta</div>
+              <div class="rk-list-item" onclick="rkSetSeg('FA2',this,'Familia Adulta · 2 Personas (60 y 65 Años)','FA')"><span class="rk-list-check">✓</span><span class="rk-list-code">FA</span> Familia Adulta · 2 Personas (60 y 65 Años)</div>
+              <div class="rk-list-group">Adulto Individual</div>
+              <div class="rk-list-item" onclick="rkSetSeg('A32',this,'Adulto 32 Años','A32')"><span class="rk-list-check">✓</span><span class="rk-list-code">A32</span> Adulto 32 Años</div>
+              <div class="rk-list-item" onclick="rkSetSeg('A40',this,'Adulto 40 Años','A40')"><span class="rk-list-check">✓</span><span class="rk-list-code">A40</span> Adulto 40 Años</div>
+              <div class="rk-list-item" onclick="rkSetSeg('A50',this,'Adulto 50 Años','A50')"><span class="rk-list-check">✓</span><span class="rk-list-code">A50</span> Adulto 50 Años</div>
+              <div class="rk-list-item" onclick="rkSetSeg('A60',this,'Adulto 60 Años','A60')"><span class="rk-list-check">✓</span><span class="rk-list-code">A60</span> Adulto 60 Años</div>
+              <div class="rk-list-item" onclick="rkSetSeg('A69',this,'Adulto 69 Años','A69')"><span class="rk-list-check">✓</span><span class="rk-list-code">A69</span> Adulto 69 Años</div>
+            </div>
+          </div>
+        </div>
+        <span class="rk-filter-info" id="rkFilterInfo">Tier 1 · Estándar · FN2</span>
+      </div>
+
+      <div class="rk-section-lbl">Gráficos de Ranking</div>
+      <div class="rk-grid-2">
+        <div class="rk-card">
+          <div class="rk-card-head"><span class="rk-card-title">Ranking por Score</span><span class="rk-card-badge" id="rkRankBadge">FN2</span></div>
+          <div class="rk-card-body"><canvas class="chart" id="rkBarChart" height="280"></canvas></div>
+        </div>
+        <div class="rk-card">
+          <div class="rk-card-head"><span class="rk-card-title">Evolución por Tipo</span><span class="rk-card-badge" id="rkLineBadge">FN2</span></div>
+          <div class="rk-card-body"><canvas class="chart" id="rkLineChart" height="280"></canvas></div>
+        </div>
+      </div>
+
+      <div class="rk-section-lbl">Tabla de Ranking</div>
+      <div class="rk-card" style="margin-bottom:12px">
+        <div class="rk-card-head"><span class="rk-card-title">Detalle de Scores</span><span class="rk-card-badge" id="rkTableBadge">Estándar</span></div>
+        <div style="overflow-x:auto"><table class="rk-table"><thead><tr id="rkTableHead"></tr></thead><tbody id="rkTableBody"></tbody></table></div>
+      </div>
+
+      <div class="rk-section-lbl">Precios por Segmento (UF/mes)</div>
+      <div class="rk-card" style="margin-bottom:12px">
+        <div class="rk-card-head"><span class="rk-card-title">Tabla de Precios</span></div>
+        <div style="overflow-x:auto"><table class="rk-price-table" id="rkPriceTable">
+          <thead><tr><th style="text-align:left">Compañía</th><th style="text-align:left">Prestador</th>
+            <th>FN2</th><th>FN3</th><th>FE2</th><th>FE3</th><th>FE4</th>
+            <th>FJ2</th><th>FJ3</th><th>FJ4</th><th>FA2</th>
+            <th>A32</th><th>A40</th><th>A50</th><th>A60</th><th>A69</th>
+          </tr></thead><tbody id="rkPriceBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+
+const PLANS = [
+{"cia":"Metlife","cli":"Multiclinica","nombre":"Seguro Complementario","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":150,"cobAF":0.8,"cobAI":0.5,"cobHF":0.8,"cobHI":0.5,"cobMF":0.8,"cobMI":0.5,"cobUF":0,"cobUI":0,"precioD":1.047,"precioU":1.047,"precioDo":1.99,"precioF":2.94,"varU":0,"varD":0.4739,"varF":0.4774,"varProm":0.3171},
+{"cia":"Metlife","cli":"Clinica Indisa","nombre":"Seguro Complementario","prev":"Ambas","bmeI":0.3,"bmeF":0.3,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":500,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.8,"cobMI":0.8,"cobUF":0.6,"cobUI":0.6,"precioD":1.04,"precioU":1.04,"precioDo":1.9992,"precioF":2.9452,"varU":0,"varD":0.4798,"varF":0.4732,"varProm":0.3177},
+{"cia":"Metlife","cli":"Clinica Meds","nombre":"Seguro Complementario","prev":"Ambas","bmeI":0.55,"bmeF":0.55,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0,"cobMI":0,"cobUF":0,"cobUI":0,"precioD":0.51,"precioU":0.81,"precioDo":1.523,"precioF":2.058,"varU":0.5882,"varD":0.4682,"varF":0.3513,"varProm":0.4692},
+{"cia":"Metlife","cli":"Clinica Davila","nombre":"Seguro Complementario Examenes","prev":"Ambas","bmeI":0.2,"bmeF":0.2,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":100,"cobAF":0.5,"cobAI":0.5,"cobHF":0,"cobHI":0,"cobMF":null,"cobMI":null,"cobUF":null,"cobUI":null,"precioD":0.15,"precioU":0.15,"precioDo":0.26,"precioF":0.35,"varU":0,"varD":0.4231,"varF":0.3462,"varProm":0.2564},
+{"cia":"Metlife","cli":"Clinica Davila","nombre":"Seguro Ambulatorio Red Dávila","prev":"Ambas","bmeI":0.25,"bmeF":0.25,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.5,"cobAI":0.5,"cobHF":null,"cobHI":null,"cobMF":null,"cobMI":null,"cobUF":null,"cobUI":null,"precioD":0.26,"precioU":0.26,"precioDo":0.39,"precioF":0.52,"varU":0,"varD":0.3333,"varF":0.3333,"varProm":0.2222},
+{"cia":"Help Seguros","cli":"Clinica Santa Maria","nombre":"Seguro complementario","prev":"Ambas","bmeI":0,"bmeF":0,"ded":null,"dedH":5,"dedM":5,"dedA":0.7,"dedU":0.7,"cap":350,"cobAF":0.6,"cobAI":0.6,"cobHF":0.5,"cobHI":0.5,"cobMF":0.5,"cobMI":0.5,"cobUF":0.6,"cobUI":0.6,"precioD":0.54,"precioU":0.87,"precioDo":1.57,"precioF":2.04,"varU":0.6111,"varD":0.4459,"varF":0.2994,"varProm":0.4521},
+{"cia":"Help Seguros","cli":"Clinica Davila","nombre":"Seguro complementario Davila Contigo","prev":"Ambas","bmeI":0,"bmeF":0,"ded":null,"dedH":5,"dedM":5,"dedA":0.7,"dedU":0.7,"cap":350,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0.7,"cobUI":0.7,"precioD":0.52,"precioU":0.79,"precioDo":1.46,"precioF":1.88,"varU":0.5192,"varD":0.4589,"varF":0.2877,"varProm":0.4219},
+{"cia":"Help Seguros","cli":"Multiclinica","nombre":"Seguro mas salud Multiclinica","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":null,"dedH":5,"dedM":5,"dedA":0.7,"dedU":0.7,"cap":450,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0.7,"cobUI":0.7,"precioD":1.06,"precioU":1.49,"precioDo":2.75,"precioF":3.6,"varU":0.4057,"varD":0.4582,"varF":0.3091,"varProm":0.3910},
+{"cia":"Consorcio","cli":"UC CHRISTUS","nombre":"Complementario Ambulatorio + Hospitalario UC CHRISTUS","prev":"Ambas","bmeI":0,"bmeF":0,"ded":null,"dedH":6,"dedM":null,"dedA":1.5,"dedU":1.5,"cap":1500,"cobAF":0.5,"cobAI":0.5,"cobHF":0.7,"cobHI":0.7,"cobMF":0,"cobMI":0,"cobUF":0.4,"cobUI":0.4,"precioD":1.35,"precioU":1.35,"precioDo":1.758,"precioF":2.376,"varU":0,"varD":0.2321,"varF":0.3515,"varProm":0.1945},
+{"cia":"Consorcio","cli":"Multiclinica","nombre":"Complementario Libre Elección 100 UF","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.4,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":100,"cobAF":0.7,"cobAI":0.7,"cobHF":1,"cobHI":1,"cobMF":1,"cobMI":1,"cobUF":0,"cobUI":0,"precioD":0.87,"precioU":0.87,"precioDo":1.81,"precioF":2.46,"varU":0,"varD":0.5193,"varF":0.3591,"varProm":0.2928},
+{"cia":"Consorcio","cli":"Multiclinica","nombre":"Complementario Libre Elección 200 UF","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.4,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":200,"cobAF":0.7,"cobAI":0.7,"cobHF":1,"cobHI":1,"cobMF":1,"cobMI":1,"cobUF":0,"cobUI":0,"precioD":1.11,"precioU":1.11,"precioDo":2.309,"precioF":3.139,"varU":0,"varD":0.5193,"varF":0.3591,"varProm":0.2928},
+{"cia":"Consorcio","cli":"Multiclinica","nombre":"Complementario Libre Elección 300 UF","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.4,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.7,"cobAI":0.7,"cobHF":1,"cobHI":1,"cobMF":1,"cobMI":1,"cobUF":0,"cobUI":0,"precioD":1.31,"precioU":1.31,"precioDo":2.725,"precioF":3.704,"varU":0,"varD":0.5193,"varF":0.3591,"varProm":0.2928},
+{"cia":"BCI","cli":"Clinica Davila","nombre":"Seguro Complementario 60%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0.6,"cobUI":0.6,"precioD":0.82,"precioU":0.82,"precioDo":1.52,"precioF":2.05,"varU":0,"varD":0.4605,"varF":0.3487,"varProm":0.2697},
+{"cia":"BCI","cli":"Clinica Davila","nombre":"Seguro Complementario 70%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0.7,"cobUI":0.7,"precioD":0.96,"precioU":0.96,"precioDo":1.78,"precioF":2.4,"varU":0,"varD":0.4607,"varF":0.3483,"varProm":0.2697},
+{"cia":"BCI","cli":"Clinica Davila","nombre":"Seguro Complementario 80%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.8,"cobAI":0.8,"cobHF":0.8,"cobHI":0.8,"cobMF":0.8,"cobMI":0.8,"cobUF":0.8,"cobUI":0.8,"precioD":1.1,"precioU":1.1,"precioDo":2.03,"precioF":2.75,"varU":0,"varD":0.4581,"varF":0.3547,"varProm":0.2709},
+{"cia":"BCI","cli":"Clinica Meds","nombre":"Seguro Complementario 60%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0.6,"cobUI":0.6,"precioD":0.82,"precioU":0.82,"precioDo":1.52,"precioF":2.05,"varU":0,"varD":0.4605,"varF":0.3487,"varProm":0.2697},
+{"cia":"BCI","cli":"Clinica Meds","nombre":"Seguro Complementario 70%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0.7,"cobUI":0.7,"precioD":0.96,"precioU":0.96,"precioDo":1.78,"precioF":2.4,"varU":0,"varD":0.4607,"varF":0.3483,"varProm":0.2697},
+{"cia":"BCI","cli":"Clinica Meds","nombre":"Seguro Complementario 80%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.8,"cobAI":0.8,"cobHF":0.8,"cobHI":0.8,"cobMF":0.8,"cobMI":0.8,"cobUF":0.8,"cobUI":0.8,"precioD":1.1,"precioU":1.1,"precioDo":2.03,"precioF":2.75,"varU":0,"varD":0.4581,"varF":0.3547,"varProm":0.2709},
+{"cia":"BCI","cli":"Clinica Indisa","nombre":"Seguro Complementario 60%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0.6,"cobUI":0.6,"precioD":0.95,"precioU":0.95,"precioDo":1.75,"precioF":2.37,"varU":0,"varD":0.4571,"varF":0.3543,"varProm":0.2705},
+{"cia":"BCI","cli":"Clinica Indisa","nombre":"Seguro Complementario 70%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0.7,"cobUI":0.7,"precioD":1.11,"precioU":1.11,"precioDo":2.05,"precioF":2.77,"varU":0,"varD":0.4585,"varF":0.3512,"varProm":0.2699},
+{"cia":"BCI","cli":"Clinica Indisa","nombre":"Seguro Complementario 80%","prev":"Ambas","bmeI":0.5,"bmeF":0.35,"ded":0.75,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":300,"cobAF":0.8,"cobAI":0.8,"cobHF":0.8,"cobHI":0.8,"cobMF":0.8,"cobMI":0.8,"cobUF":0.8,"cobUI":0.8,"precioD":1.27,"precioU":1.27,"precioDo":2.35,"precioF":3.17,"varU":0,"varD":0.4596,"varF":0.3489,"varProm":0.2695},
+{"cia":"Seguros SURA","cli":"U Andes","nombre":"Mas Seguro Complementario Individual","prev":"Ambas","bmeI":0.35,"bmeF":0.35,"ded":null,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":250,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0,"cobUI":0,"precioD":1.06,"precioU":0.69,"precioDo":1.33,"precioF":2.11,"varU":-0.3491,"varD":0.4812,"varF":0.5865,"varProm":0.2395},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 25-50%","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":200,"cobAF":0.25,"cobAI":0.25,"cobHF":0.5,"cobHI":0.5,"cobMF":0.5,"cobMI":0.5,"cobUF":0,"cobUI":0,"precioD":0.36,"precioU":0.61,"precioDo":1.19,"precioF":1.55,"varU":0.6944,"varD":0.4874,"varF":0.3025,"varProm":0.4948},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 25-50% + Ext. Catastrófica","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":200,"cobAF":0.25,"cobAI":0.25,"cobHF":0.5,"cobHI":0.5,"cobMF":null,"cobMI":null,"cobUF":0,"cobUI":0,"precioD":0.5,"precioU":0.96,"precioDo":1.83,"precioF":2.33,"varU":0.92,"varD":0.4754,"varF":0.2732,"varProm":0.5562},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 50%","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":250,"cobAF":0.5,"cobAI":0.5,"cobHF":0.5,"cobHI":0.5,"cobMF":0.5,"cobMI":0.5,"cobUF":0,"cobUI":0,"precioD":0.48,"precioU":0.78,"precioDo":1.52,"precioF":2,"varU":0.625,"varD":0.4868,"varF":0.3158,"varProm":0.4759},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 50% + Ext. Catastrófica","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":250,"cobAF":0.5,"cobAI":0.5,"cobHF":0.5,"cobHI":0.5,"cobMF":0.5,"cobMI":0.5,"cobUF":0,"cobUI":0,"precioD":0.58,"precioU":1.01,"precioDo":1.094,"precioF":1.674,"varU":0.7414,"varD":0.0768,"varF":0.5302,"varProm":0.4494},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 70%","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":350,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0,"cobUI":0,"precioD":0.62,"precioU":0.98,"precioDo":1.86,"precioF":2.48,"varU":0.5806,"varD":0.4731,"varF":0.3333,"varProm":0.4624},
+{"cia":"Vida Cámara","cli":"Clinica Red Salud","nombre":"Seguro FULL 70% + Ext. Catastrófica","prev":"Ambas","bmeI":0.5,"bmeF":0.5,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":350,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":null,"cobMI":null,"cobUF":0,"cobUI":0,"precioD":0.72,"precioU":1.22,"precioDo":2.35,"precioF":3.07,"varU":0.6944,"varD":0.4809,"varF":0.3064,"varProm":0.4939},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Seguro Bupa Complementa","prev":"Isapre","bmeI":0,"bmeF":0,"ded":0,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":500,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0,"cobUI":0,"precioD":0.51,"precioU":0.63,"precioDo":1.26,"precioF":1.71,"varU":0.2353,"varD":0.5,"varF":0.3571,"varProm":0.3641},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Seguro Bupa Multisalud","prev":"Fonasa","bmeI":0,"bmeF":0,"ded":0,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":1500,"cobAF":0.7,"cobAI":0.7,"cobHF":0.9,"cobHI":0.9,"cobMF":0.9,"cobMI":0.9,"cobUF":0,"cobUI":0,"precioD":1.4,"precioU":2.07,"precioDo":3.86,"precioF":4.8,"varU":0.4786,"varD":0.4637,"varF":0.2435,"varProm":0.3953},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Seguro Bupa Multisalud pro","prev":"Fonasa","bmeI":0,"bmeF":0,"ded":0,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":1500,"cobAF":0.9,"cobAI":0.9,"cobHF":0.9,"cobHI":0.9,"cobMF":0.9,"cobMI":0.9,"cobUF":0,"cobUI":0,"precioD":1.4,"precioU":2.44,"precioDo":4.51,"precioF":5.56,"varU":0.7429,"varD":0.459,"varF":0.2328,"varProm":0.4782},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Bupa Cuidado Total 60","prev":"Ambas","bmeI":0.5,"bmeF":0.25,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":250,"cobAF":0.6,"cobAI":0.6,"cobHF":0.6,"cobHI":0.6,"cobMF":0.6,"cobMI":0.6,"cobUF":0,"cobUI":0,"precioD":0.86,"precioU":1.04,"precioDo":2.08,"precioF":2.83,"varU":0.2093,"varD":0.5,"varF":0.3606,"varProm":0.3566},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Bupa Cuidado Total 70","prev":"Ambas","bmeI":0.5,"bmeF":0.25,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":400,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0,"cobUI":0,"precioD":0.96,"precioU":1.31,"precioDo":2.62,"precioF":3.54,"varU":0.3646,"varD":0.5,"varF":0.3511,"varProm":0.4052},
+{"cia":"Bupa Seguros","cli":"Clinica Bupa","nombre":"Bupa Cuidado Total 80","prev":"Ambas","bmeI":0.5,"bmeF":0.25,"ded":1,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":600,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0.7,"cobMI":0.7,"cobUF":0,"cobUI":0,"precioD":1.06,"precioU":1.61,"precioDo":3.22,"precioF":4.32,"varU":0.5189,"varD":0.5,"varF":0.3416,"varProm":0.4535},
+{"cia":"Seguros UC Christus","cli":"UC CHRISTUS","nombre":"Seguro Complementario de Salud","prev":"Isapre","bmeI":0.35,"bmeF":0.35,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":200,"cobAF":0.7,"cobAI":0.7,"cobHF":0.7,"cobHI":0.7,"cobMF":0,"cobMI":0,"cobUF":0,"cobUI":0,"precioD":0.65,"precioU":1.3,"precioDo":1.81,"precioF":2.46,"varU":1,"varD":0.2818,"varF":0.3591,"varProm":0.547},
+{"cia":"Seguros UC Christus","cli":"UC CHRISTUS","nombre":"Seguro Complementario de Salud","prev":"Fonasa","bmeI":0.35,"bmeF":0.35,"ded":0.5,"dedH":null,"dedM":null,"dedA":null,"dedU":null,"cap":200,"cobAF":0.5,"cobAI":0.5,"cobHF":0.5,"cobHI":0.5,"cobMF":0,"cobMI":0,"cobUF":0,"cobUI":0,"precioD":0.36,"precioU":0.858,"precioDo":1.1946,"precioF":1.6236,"varU":1.3833,"varD":0.2818,"varF":0.3591,"varProm":0.6747}
+];
+const CIA_COLORS = {
+  'BCI':                '#dc2727',
+  'Bupa Seguros':       '#db2877',
+  'Consorcio':          '#9334ea',
+  'Help Seguros':       '#17a34b',
+  'Metlife':            '#2663eb',
+  'Seguros SURA':       '#ea590d',
+  'Seguros UC Christus':'#65a30e',
+  'Vida Cámara':        '#0991b2',
+};
+const RK_SEGS = ['FN2','FN3','FE2','FE3','FE4','FJ2','FJ3','FJ4','FA2','A32','A40','A50','A60','A69'];
+const RK_TIPOS = ['Estandar','Venta','Retención','Análisis Técnico','Propuesta'];
+const RK_CO_COLORS = {
+  'Help Seguros':           '#17a34b',
+  'Metlife Indisa':         '#2663eb',
+  'Metlife Meds':           '#5a8ef5',
+  'Metlife Multiclinica':   '#2663eb',
+  'Metlife Multiclinica 2': '#5a8ef5',
+  'BCI Meds':               '#e85050',
+  'BCI Indisa':             '#dc2727',
+  'BCI Davila':             '#dc2727',
+  'Seguros SURA':           '#ea590d',
+  'Vida Cámara':            '#0991b2',
+  'Vida Cámara ':           '#0991b2',
+  'Bupa Seguros':           '#db2877',
+  'UC Christus Isapre':     '#65a30e',
+  'UC Christus Fonasa':     '#91bd54',
+  'Consorcio 100UF':        '#9334ea',
+  'Consorcio 200UF':        '#a855f7',
+  'Consorcio 300UF':        '#c084fc',
+  'Metlife':                '#2663eb',
+  'BCI':                    '#dc2727',
+  'Consorcio':              '#9334ea',
+  'UC Christus':            '#65a30e',
+  'Seguros UC Christus':    '#65a30e',
+};
+const RK_SCORES = {"1":{"Estandar":{"Help Seguros":[0.569677,0.593434,0.368871,0.459194,0.42988,0.543065,0.557289,0.565769,0.454805,0.543065,0.512419,0.512419,0.525385,0.389902],"Metlife Indisa":[0.446192,0.410197,0.496805,0.523418,0.587341,0.496805,0.48704,0.491315,0.581263,0.426644,0.544386,0.544386,0.573046,0.578099],"Metlife Meds":[0.350738,0.47508,0.435222,0.439254,0.485562,0.435222,0.404236,0.385764,0.518925,0.423125,0.510222,0.510222,0.51413,0.519899],"BCI Meds":[0.453087,0.46294,0.453087,0.490184,0.506313,0.453087,0.46294,0.249582,0.506313,0.424055,0.506313,0.506313,0.506313,0.206313],"BCI Indisa":[0.397442,0.405108,0.397442,0.438571,0.46565,0.397442,0.405108,0.362082,0.495599,0.361152,0.464378,0.464378,0.481313,0.206313],"Seguros SURA":[0.626328,0.579369,0.626328,0.63036,0.569429,0.626328,0.463706,0.459067,0.464105,0.614231,0.604554,0.604554,0.450894,0.453194],"UC Christus Isapre":[0.688636,0.688636,0.688636,0.688636,0.674179,0.688636,0.688636,0.688636,0.637987,0.688636,0.682185,0.682185,0.638636,0.643538],"UC Christus Fonasa":[0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636,0.388636]},"Venta":{"Help Seguros":[0.592903,0.624578,0.325161,0.445591,0.406506,0.557419,0.576386,0.587692,0.43974,0.557419,0.428387,0.516559,0.533846,0.353203],"Metlife Indisa":[0.437078,0.389084,0.504562,0.540046,0.625277,0.504562,0.491542,0.497242,0.617172,0.411013,0.411013,0.568003,0.606216,0.612953],"Metlife Meds":[0.352229,0.518019,0.464875,0.470251,0.531995,0.464875,0.423561,0.398932,0.576479,0.448746,0.448746,0.564875,0.570085,0.577778],"BCI Meds":[0.523224,0.536361,0.523224,0.572687,0.594192,0.523224,0.536361,0.251884,0.594192,0.484514,0.484514,0.594192,0.594192,0.194192],"BCI Indisa":[0.449031,0.459252,0.449031,0.503869,0.539975,0.449031,0.459252,0.401884,0.579906,0.400644,0.400644,0.538278,0.560859,0.194192],"Seguros SURA":[0.633757,0.571145,0.633757,0.639133,0.557892,0.633757,0.416928,0.410742,0.41746,0.617628,0.617628,0.604725,0.399845,0.402911],"UC Christus Isapre":[0.799545,0.799545,0.799545,0.799545,0.780268,0.799545,0.799545,0.799545,0.732013,0.799545,0.799545,0.790943,0.732879,0.739415],"UC Christus Fonasa":[0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545,0.399545]},"Retención":{"Help Seguros":[0.622339,0.634217,0.521935,0.567097,0.52744,0.609032,0.516145,0.620385,0.564903,0.609032,0.59371,0.59371,0.600192,0.532451],"Metlife Indisa":[0.364409,0.346412,0.389716,0.403022,0.384984,0.389716,0.339379,0.386971,0.431944,0.354635,0.413506,0.413506,0.427836,0.430362],"Metlife Meds":[0.290167,0.352338,0.332409,0.334425,0.340912,0.332409,0.316916,0.30768,0.37426,0.32636,0.369909,0.369909,0.371863,0.374747],"BCI Meds":[0.305458,0.310384,0.305458,0.324006,0.315404,0.305458,0.301293,0.203705,0.332071,0.290942,0.332071,0.332071,0.332071,0.182071],"BCI Indisa":[0.277635,0.281468,0.277635,0.2982,0.295073,0.277635,0.272377,0.259955,0.326714,0.25949,0.311103,0.311103,0.319571,0.182071],"Seguros SURA":[0.649654,0.626174,0.649654,0.65167,0.612871,0.649654,0.531979,0.566023,0.568543,0.643605,0.638767,0.638767,0.561937,0.563087],"UC Christus Isapre":[0.585909,0.585909,0.585909,0.585909,0.57868,0.585909,0.549545,0.585909,0.560584,0.585909,0.582683,0.582683,0.560909,0.56336],"UC Christus Fonasa":[0.435909,0.435909,0.435909,0.435909,0.435909,0.435909,0.399545,0.435909,0.435909,0.435909,0.435909,0.435909,0.435909,0.435909]},"Análisis Técnico":{"Help Seguros":[0.464113,0.468072,0.430645,0.445699,0.440813,0.459677,0.462048,0.463462,0.444968,0.459677,0.443548,0.45457,0.456731,0.43415],"Metlife Indisa":[0.457109,0.45111,0.465545,0.46998,0.480634,0.465545,0.463917,0.46463,0.479621,0.453851,0.453851,0.473475,0.478252,0.479094],"Metlife Meds":[0.305594,0.326318,0.319675,0.320347,0.328065,0.319675,0.314511,0.311432,0.333626,0.317659,0.317659,0.332175,0.332826,0.333788],"BCI Meds":[0.329765,0.331407,0.329765,0.335948,0.338636,0.329765,0.331407,0.295848,0.338636,0.324927,0.324927,0.338636,0.338636,0.288636],"BCI Indisa":[0.320491,0.321769,0.320491,0.327346,0.331859,0.320491,0.321769,0.314598,0.336851,0.314443,0.314443,0.331647,0.33447,0.288636],"Seguros SURA":[0.470002,0.462176,0.470002,0.470674,0.460519,0.470002,0.442899,0.442126,0.442965,0.467986,0.467986,0.466373,0.440763,0.441147],"UC Christus Isapre":[0.606818,0.606818,0.606818,0.606818,0.604409,0.606818,0.606818,0.606818,0.598377,0.606818,0.606818,0.605743,0.598485,0.599302]},"Propuesta":{"Help Seguros":[0.594677,0.618434,0.393871,0.484194,0.45488,0.568065,0.582289,0.590769,0.479805,0.568065,0.47129,0.537419,0.550385,0.414902],"Metlife Indisa":[0.41892,0.382924,0.469532,0.496145,0.560069,0.469532,0.459768,0.464042,0.55399,0.399371,0.399371,0.517113,0.545773,0.550826],"Metlife Meds":[0.334071,0.458413,0.418555,0.422587,0.468895,0.418555,0.38757,0.369098,0.502258,0.406458,0.406458,0.493555,0.497463,0.503232],"BCI Meds":[0.440966,0.450818,0.440966,0.478063,0.494192,0.440966,0.450818,0.237461,0.494192,0.411934,0.411934,0.494192,0.494192,0.194192],"BCI Indisa":[0.385321,0.392987,0.385321,0.42645,0.453529,0.385321,0.392987,0.349961,0.483478,0.349031,0.349031,0.452256,0.469192,0.194192],"Seguros SURA":[0.636176,0.589217,0.636176,0.640209,0.579278,0.636176,0.473555,0.468915,0.473954,0.62408,0.62408,0.614402,0.460742,0.463042],"UC Christus Isapre":[0.706818,0.706818,0.706818,0.706818,0.69236,0.706818,0.706818,0.706818,0.656169,0.706818,0.706818,0.700367,0.656818,0.66172]}},"2":{"Estandar":{"Help Seguros":[0.64,0.663699,0.644545,0.599677,0.53488,0.671818,0.687977,0.70371,0.59,0.662727,0.654286,0.654286,0.663944,0.53507],"Metlife Indisa":[0.41255,0.374603,0.382822,0.479523,0.543447,0.460095,0.448337,0.467427,0.540847,0.394186,0.505525,0.505525,0.554557,0.554557],"BCI Davila":[0.471913,0.478692,0.390095,0.508424,0.546667,0.471913,0.478692,0.281004,0.581004,0.440095,0.541444,0.541444,0.581004,0.581004],"BCI Indisa":[0.368636,0.372617,0.448182,0.343284,0.539091,0.33,0.304293,0.350381,0.494193,0.33,0.45008,0.45008,0.507401,0.507401],"Vida Cámara":[0.436818,0.447906,0.414091,0.462478,0.523428,0.477727,0.47912,0.421349,0.529397,0.436818,0.498157,0.498157,0.54719,0.513387],"Bupa Seguros":[0.214091,0.214091,0.514091,0.23022,0.449934,0.214091,0.214091,0.25522,0.467152,0.214091,0.309695,0.309695,0.361978,0.361978],"UC Christus Isapre":[0.664091,0.664091,0.364091,0.664091,0.649633,0.664091,0.664091,0.664091,0.625315,0.664091,0.664091,0.664091,0.638739,0.638739]},"Venta":{"Help Seguros":[0.636667,0.668266,0.642727,0.582903,0.496506,0.679091,0.700636,0.721613,0.57,0.66697,0.594242,0.655714,0.668592,0.496761],"Metlife Indisa":[0.400489,0.349894,0.360853,0.489787,0.575018,0.463883,0.448206,0.473658,0.571552,0.376004,0.376004,0.524456,0.589833,0.589833],"BCI Davila":[0.493732,0.50277,0.384641,0.542412,0.593403,0.493732,0.50277,0.239186,0.639186,0.451307,0.451307,0.586439,0.639186,0.639186],"BCI Indisa":[0.406364,0.411671,0.512424,0.372561,0.633636,0.354848,0.320573,0.382023,0.573772,0.354848,0.354848,0.514955,0.591383,0.591383],"Vida Cámara":[0.488939,0.503723,0.458636,0.523152,0.604419,0.543485,0.545342,0.468314,0.612378,0.488939,0.488939,0.570724,0.636101,0.591031],"Bupa Seguros":[0.208636,0.208636,0.608636,0.230142,0.523094,0.208636,0.208636,0.263475,0.546051,0.208636,0.208636,0.336109,0.405819,0.405819],"UC Christus Isapre":[0.758636,0.758636,0.358636,0.758636,0.739359,0.758636,0.758636,0.758636,0.706936,0.758636,0.758636,0.758636,0.724834,0.724834]},"Retención":{"Help Seguros":[0.75,0.76185,0.752273,0.729839,0.67744,0.765909,0.673988,0.781855,0.725,0.761364,0.757143,0.757143,0.761972,0.697535],"Metlife Indisa":[0.335186,0.316213,0.320322,0.368673,0.350635,0.358959,0.307625,0.362624,0.399334,0.326004,0.381674,0.381674,0.40619,0.40619],"BCI Davila":[0.404186,0.407575,0.363277,0.422441,0.431563,0.404186,0.407575,0.308732,0.458732,0.388277,0.438951,0.438951,0.458732,0.458732],"BCI Indisa":[0.292955,0.294945,0.332727,0.280279,0.368182,0.273636,0.251692,0.283827,0.355733,0.273636,0.333676,0.333676,0.362337,0.362337],"Vida Cámara":[0.339545,0.345089,0.328182,0.352375,0.37285,0.36,0.351605,0.331811,0.385835,0.339545,0.370215,0.370215,0.394731,0.37783],"Bupa Seguros":[0.203182,0.203182,0.353182,0.211246,0.311104,0.203182,0.194091,0.223746,0.329712,0.203182,0.250984,0.250984,0.277125,0.277125],"UC Christus Isapre":[0.503182,0.503182,0.353182,0.503182,0.485953,0.503182,0.494091,0.503182,0.483794,0.503182,0.503182,0.503182,0.490506,0.490506]},"Análisis Técnico":{"Help Seguros":[0.608333,0.612283,0.609091,0.601613,0.590813,0.613636,0.616329,0.618952,0.6,0.612121,0.60303,0.610714,0.612324,0.590845],"Metlife Indisa":[0.389794,0.38347,0.38484,0.400956,0.41161,0.397718,0.395759,0.39894,0.411177,0.386734,0.386734,0.40529,0.413462,0.413462],"BCI Davila":[0.407415,0.408545,0.393779,0.4135,0.419874,0.407415,0.408545,0.375597,0.425597,0.402112,0.402112,0.419004,0.425597,0.425597],"BCI Indisa":[0.362727,0.363391,0.375985,0.358502,0.391136,0.356288,0.352003,0.359685,0.383653,0.356288,0.356288,0.376301,0.385855,0.385855],"Vida Cámara":[0.407424,0.409272,0.403636,0.411701,0.421859,0.414242,0.414475,0.404846,0.422854,0.407424,0.407424,0.417647,0.425819,0.420186],"Bupa Seguros":[0.303636,0.303636,0.353636,0.306325,0.342944,0.303636,0.303636,0.310491,0.345813,0.303636,0.303636,0.31957,0.328284,0.328284]},"Propuesta":{"Help Seguros":[0.67,0.693699,0.674545,0.629677,0.56488,0.701818,0.717977,0.73371,0.62,0.692727,0.638182,0.684286,0.693944,0.56507],"Metlife Indisa":[0.385277,0.347331,0.35555,0.452251,0.516174,0.432822,0.421065,0.440154,0.513574,0.366913,0.366913,0.478252,0.527285,0.527285],"BCI Davila":[0.461913,0.468692,0.380095,0.498424,0.536667,0.461913,0.468692,0.271004,0.571004,0.430095,0.430095,0.531444,0.571004,0.571004],"BCI Indisa":[0.363182,0.367162,0.442727,0.33783,0.533636,0.324545,0.298839,0.344927,0.488738,0.324545,0.324545,0.444625,0.501946,0.501946],"Vida Cámara":[0.431364,0.442451,0.408636,0.457023,0.517974,0.472273,0.473665,0.415894,0.523942,0.431364,0.431364,0.492702,0.541735,0.507932],"Bupa Seguros":[0.208636,0.208636,0.508636,0.224765,0.44448,0.208636,0.208636,0.249765,0.461698,0.208636,0.208636,0.304241,0.356524,0.356524],"UC Christus Isapre":[0.658636,0.658636,0.358636,0.658636,0.644179,0.658636,0.658636,0.658636,0.619861,0.658636,0.658636,0.658636,0.633284,0.633284]}},"Multiclinica":{"Estandar":{"Help Seguros":[0.539444,0.571221,0.413881,0.444147,0.396667,0.616241,0.630623,0.639188,0.396667,0.396667,0.396667,0.396667,0.396667,0.396667],"Metlife Multiclinica":[0.635493,0.621019,0.635493,0.623838,0.630086,0.635493,0.623838,0.626959,0.617565,0.343826,0.542335,0.542335,0.570737,0.602097],"Metlife Multiclinica 2":[0.471321,0.419697,0.535493,0.523838,0.530086,0.535493,0.523838,0.526959,0.517565,0.40216,0.442335,0.442335,0.470737,0.502097],"Consorcio 100UF":[0.499138,0.505556,0.500367,0.505556,0.505556,0.500367,0.505556,0.505556,0.505556,0.397222,0.505556,0.505556,0.505556,0.505556],"Consorcio 200UF":[0.381787,0.384702,0.413686,0.416594,0.464895,0.413686,0.416594,0.416594,0.489249,0.331746,0.422098,0.422098,0.460608,0.50313],"Consorcio 300UF":[0.29127,0.29127,0.29127,0.29127,0.401196,0.29127,0.29127,0.29127,0.475334,0.59127,0.303795,0.303795,0.391439,0.488213]},"Venta":{"Help Seguros":[0.452037,0.494406,0.284619,0.324974,0.261667,0.554433,0.573609,0.585029,0.261667,0.261667,0.405352,0.261667,0.261667,0.261667],"Metlife Multiclinica":[0.696532,0.677233,0.696532,0.680992,0.689322,0.696532,0.680992,0.685153,0.672628,0.307643,0.56691,0.572322,0.610191,0.652004],"Metlife Multiclinica 2":[0.560969,0.492138,0.646532,0.630992,0.639322,0.646532,0.630992,0.635153,0.622628,0.468754,0.51691,0.522322,0.560191,0.602004],"Consorcio 100UF":[0.596999,0.605556,0.598637,0.605556,0.605556,0.598637,0.605556,0.605556,0.605556,0.461111,0.605556,0.605556,0.605556,0.605556],"Consorcio 200UF":[0.411959,0.415846,0.454491,0.458369,0.522771,0.454491,0.458369,0.458369,0.555243,0.345238,0.458369,0.465707,0.517055,0.57375],"Consorcio 300UF":[0.262698,0.262698,0.262698,0.262698,0.409267,0.262698,0.262698,0.262698,0.508117,0.662698,0.262698,0.279398,0.396258,0.525289]},"Retención":{"Help Seguros":[0.548056,0.563944,0.485274,0.500407,0.426667,0.586454,0.563645,0.597927,0.476667,0.476667,0.476667,0.476667,0.476667,0.476667],"Metlife Multiclinica":[0.518935,0.511697,0.518935,0.513107,0.509088,0.518935,0.513107,0.514667,0.509971,0.373101,0.472356,0.472356,0.486557,0.502237],"Metlife Multiclinica 2":[0.486849,0.461037,0.518935,0.513107,0.509088,0.518935,0.413107,0.514667,0.509971,0.452268,0.472356,0.472356,0.486557,0.502237],"Consorcio 100UF":[0.352347,0.355556,0.352961,0.355556,0.355556,0.352961,0.355556,0.355556,0.355556,0.301389,0.355556,0.355556,0.355556,0.355556],"Consorcio 200UF":[0.286528,0.287986,0.302478,0.303932,0.313797,0.302478,0.303932,0.303932,0.34026,0.261508,0.306684,0.306684,0.325939,0.3472],"Consorcio 300UF":[0.234127,0.234127,0.234127,0.234127,0.260519,0.234127,0.234127,0.234127,0.326159,0.384127,0.240389,0.240389,0.284212,0.332598]},"Análisis Técnico":{"Help Seguros":[0.518796,0.524092,0.497869,0.502913,0.495,0.531596,0.533993,0.53542,0.495,0.495,0.512961,0.495,0.495,0.495],"Metlife Multiclinica":[0.533759,0.531347,0.533759,0.531817,0.532858,0.533759,0.531817,0.532337,0.530771,0.485148,0.517556,0.518233,0.522966,0.528193],"Metlife Multiclinica 2":[0.373064,0.36446,0.383759,0.381817,0.382858,0.383759,0.381817,0.382337,0.380771,0.361537,0.367556,0.368233,0.372966,0.378193],"Consorcio 100UF":[0.337819,0.338889,0.338024,0.338889,0.338889,0.338024,0.338889,0.338889,0.338889,0.320833,0.338889,0.338889,0.338889,0.338889],"Consorcio 200UF":[0.368261,0.368747,0.373577,0.374062,0.382112,0.373577,0.374062,0.374062,0.386171,0.359921,0.374062,0.374979,0.381398,0.388485],"Consorcio 300UF":[0.403175,0.403175,0.403175,0.403175,0.421496,0.403175,0.403175,0.403175,0.433852,0.453175,0.403175,0.405262,0.41987,0.435998]},"Propuesta":{"Help Seguros":[0.504444,0.536221,0.378881,0.409147,0.361667,0.581241,0.595623,0.604188,0.361667,0.361667,0.46943,0.361667,0.361667,0.361667],"Metlife Multiclinica":[0.62835,0.613876,0.62835,0.616696,0.622943,0.62835,0.616696,0.619816,0.610422,0.336684,0.531134,0.535192,0.563594,0.594954],"Metlife Multiclinica 2":[0.514178,0.462554,0.57835,0.566696,0.572943,0.57835,0.566696,0.569816,0.560422,0.445017,0.481134,0.485192,0.513594,0.544954],"Consorcio 100UF":[0.499138,0.505556,0.500367,0.505556,0.505556,0.500367,0.505556,0.505556,0.505556,0.397222,0.505556,0.505556,0.505556,0.505556],"Consorcio 200UF":[0.367501,0.370417,0.3994,0.402309,0.45061,0.3994,0.402309,0.402309,0.474964,0.31746,0.402309,0.407812,0.446323,0.488844],"Consorcio 300UF":[0.262698,0.262698,0.262698,0.262698,0.372625,0.262698,0.262698,0.262698,0.446762,0.562698,0.262698,0.275223,0.362868,0.459641]}}};
+const RK_PRICES = {"1":[{"co":"Help Seguros","pr":"Clinica Santa Maria","vals":[1.57,2.04,2.4,3.04,5.14,1.68,2.24,2.8,3.49,0.84,1.04,1.2,1.39,2.1]},{"co":"Metlife","pr":"Clinica Indisa","vals":[1.9992,2.9452,1.79,2.52,3.18,1.79,2.52,3.18,1.99,1.04,1.04,1.04,1.04,1.04]},{"co":"Metlife","pr":"Clinica Meds","vals":[1.9992,2.058,1.65,2.45,3.25,1.65,2.45,3.25,1.65,0.85,0.85,0.85,0.85,0.85]},{"co":"BCI","pr":"Clinica Meds","vals":[1.52,2.05,1.52,2.05,2.87,1.52,2.05,4.1,1.64,0.82,0.82,0.82,0.82,null]},{"co":"BCI","pr":"Clinica Indisa","vals":[1.75,2.37,1.75,2.37,3.32,1.75,2.37,3.32,1.75,0.95,0.95,0.95,0.95,null]},{"co":"Seguros SURA","pr":"U Andes","vals":[1.33,2.11,1.33,1.97,3.58,1.33,2.75,3.53,3.38,0.69,0.69,0.91,1.77,1.77]},{"co":"Seguros UC Christus","pr":"UC CHRISTUS Isapre","vals":[1.3,1.81,1.3,1.95,3.03,1.3,1.81,2.32,2.16,0.65,0.65,0.84,1.08,1.08]},{"co":"Seguros UC Christus","pr":"UC CHRISTUS Fonasa","vals":[2.54,3.47,2.54,3.81,6.19,2.54,3.47,4.4,4.72,1.27,1.27,1.75,2.38,2.38]}],"2":[{"co":"Help Seguros","pr":"Clinica Davila","vals":[1.74,2.25,2.2,2.82,5.14,1.6,2.11,2.62,3.25,0.82,0.94,1.1,1.32,null]},{"co":"Metlife","pr":"Clinica Indisa","vals":[1.9992,2.9452,1.79,2.52,3.18,1.79,2.52,3.18,2.08,1.04,1.04,1.04,1.04,null]},{"co":"BCI","pr":"Clinica Davila","vals":[1.78,2.4,1.78,2.4,3.25,1.78,2.4,4.8,1.78,0.96,0.96,0.96,0.96,null]},{"co":"BCI","pr":"Clinica Indisa","vals":[2.05,2.77,2.22,3.164,2.87,2.22,3.164,3.88,2.22,1.11,1.11,1.11,1.11,null]},{"co":"Vida Cámara","pr":"Clinica Red Salud","vals":[1.86,2.48,1.96,2.58,3.32,1.68,2.3,3.5,2.12,0.93,0.93,1.04,1.04,null]},{"co":"Bupa Seguros","pr":"Clinica Bupa","vals":[2.62,3.54,2.62,3.71,3.58,2.62,3.54,4.46,2.24,1.31,1.31,1.46,1.68,null]},{"co":"Seguros UC Christus","pr":"UC CHRISTUS","vals":[1.3,1.81,1.3,1.95,3.03,1.3,1.81,2.32,2.16,0.65,0.65,0.84,1.08,null]}],"Multiclinica":[{"co":"Help Seguros","pr":"Multiclinica","vals":[2.28,2.98,2.88,3.76,6.22,2.1,2.8,3.5,4.15,1.05,1.22,1.44,1.69,2.46]},{"co":"Metlife","pr":"Multiclinica","vals":[1.79,2.52,1.79,2.52,3.18,1.79,2.52,3.18,1.79,1.04,1.047,1.047,1.047,1.047]},{"co":"Metlife","pr":"Multiclinica","vals":[1.99,2.94,1.79,2.52,3.18,1.79,2.52,3.18,1.79,0.85,1.047,1.047,1.047,1.047]},{"co":"Consorcio","pr":"Multiclinica","vals":[1.81,2.46,1.81,2.46,3.1242,1.81,2.46,3.1242,1.64,0.82,0.87,0.87,0.87,0.87]},{"co":"Consorcio","pr":"Multiclinica","vals":[2.3093,3.1386,2.3093,3.1386,3.986,2.3093,3.1386,3.986,2.135,0.95,1.11,1.11,1.11,1.11]},{"co":"Consorcio","pr":"Multiclinica","vals":[2.725,3.7036,2.9464,4.0044,5.0856,2.9464,4.0044,5.0856,2.61,0.69,1.4162,1.4162,1.4162,1.4162]}]};
+
+
+// ═══════════════════════════════════════
+// MINI CHART ENGINE (no dependencies)
+// ═══════════════════════════════════════
+const MC = {
+  colors: (ctx) => {
+    const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+    return {
+      grid: isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)',
+      text: isDark?'#726f68':'#7a7870',
+      bg: isDark?'#191816':'#fafaf7',
+    };
+  },
+
+  clear(canvas) {
+    const c = canvas.getContext('2d');
+    const {bg} = MC.colors();
+    c.clearRect(0,0,canvas.width,canvas.height);
+    return c;
+  },
+
+  // Horizontal bar chart
+  hbar(canvas, labels, values, colors, opts={}) {
+    const dpr = window.devicePixelRatio||1;
+    const W = canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+    const H = opts.height||Math.max(labels.length*36+40, 120);
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    canvas.style.height = H+'px';
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const cl = MC.colors();
+    c.clearRect(0,0,W,H);
+    const pad = {l:130,r:60,t:10,b:20};
+    const bw = 20, gap = (H-pad.t-pad.b)/labels.length;
+    const maxV = Math.max(...values.filter(v=>v!=null),0.01);
+    const drawW = W-pad.l-pad.r;
+    // grid
+    [0,0.25,0.5,0.75,1].forEach(f=>{
+      const x=pad.l+f*drawW;
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath(); c.moveTo(x,pad.t); c.lineTo(x,H-pad.b); c.stroke();
+      c.fillStyle=cl.text; c.font=`10px var(--mono,monospace)`;
+      c.textAlign='center';
+      c.fillText((f*maxV*100).toFixed(0)+'%', x, H-4);
+    });
+    labels.forEach((lbl,i)=>{
+      const y = pad.t + i*gap + gap/2;
+      const v = values[i]??0;
+      const bw2 = Math.max(2,(v/maxV)*drawW);
+      // bar
+      c.fillStyle = colors[i]+'cc';
+      c.beginPath();
+      c.roundRect(pad.l, y-10, bw2, 20, 4);
+      c.fill();
+      // label
+      c.fillStyle=cl.text; c.font=`bold 10px var(--font,sans-serif)`;
+      c.textAlign='right';
+      c.fillText(lbl.length>18?lbl.slice(0,17)+'…':lbl, pad.l-6, y+4);
+      // value
+      c.fillStyle=colors[i]; c.font=`10px var(--mono,monospace)`;
+      c.textAlign='left';
+      c.fillText((v*100).toFixed(1)+'%', pad.l+bw2+4, y+4);
+    });
+  },
+
+  // Vertical bar chart
+  vbar(canvas, labels, values, colors, opts={}) {
+    const dpr = window.devicePixelRatio||1;
+    const W = canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+    const H = opts.height||220;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    canvas.style.height = H+'px';
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const cl = MC.colors();
+    c.clearRect(0,0,W,H);
+    const pad = {l:40,r:10,t:10,b:50};
+    const maxV = Math.max(...values.filter(v=>v!=null&&!isNaN(v)),0.01);
+    const drawW = W-pad.l-pad.r;
+    const drawH = H-pad.t-pad.b;
+    const barW = Math.min(40, drawW/labels.length*0.6);
+    const step = drawW/labels.length;
+    // grid lines
+    [0,0.25,0.5,0.75,1].forEach(f=>{
+      const y = pad.t+drawH*(1-f);
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath(); c.moveTo(pad.l,y); c.lineTo(W-pad.r,y); c.stroke();
+      c.fillStyle=cl.text; c.font=`9px var(--mono,monospace)`;
+      c.textAlign='right';
+      c.fillText((f*maxV).toFixed(2), pad.l-3, y+3);
+    });
+    labels.forEach((lbl,i)=>{
+      const v = values[i]??0;
+      const x = pad.l + i*step + step/2 - barW/2;
+      const bh = (v/maxV)*drawH;
+      c.fillStyle = (typeof colors==='string'?colors:colors[i])+'cc';
+      c.beginPath();
+      c.roundRect(x, pad.t+drawH-bh, barW, bh, [3,3,0,0]);
+      c.fill();
+      // label
+      c.save();
+      c.translate(pad.l+i*step+step/2, H-pad.b+6);
+      c.rotate(-0.5);
+      c.fillStyle=cl.text; c.font=`9px var(--font,sans-serif)`;
+      c.textAlign='right';
+      c.fillText(lbl.length>12?lbl.slice(0,11)+'…':lbl, 0, 0);
+      c.restore();
+    });
+  },
+
+  // Line chart (multi-series)
+  line(canvas, labels, datasets, opts={}) {
+    const dpr = window.devicePixelRatio||1;
+    const W = canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+    const H = opts.height||280;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    canvas.style.height = H+'px';
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const cl = MC.colors();
+    c.clearRect(0,0,W,H);
+    const pad = {l:45,r:10,t:10,b:80};
+    const allVals = datasets.flatMap(d=>d.data.filter(v=>v!=null));
+    const minV = 0, maxV = Math.max(...allVals, 0.01);
+    const drawW = W-pad.l-pad.r;
+    const drawH = H-pad.t-pad.b;
+    const step = drawW/(labels.length-1||1);
+    // grid
+    [0,0.25,0.5,0.75,1].forEach(f=>{
+      const y = pad.t+drawH*(1-f);
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath(); c.moveTo(pad.l,y); c.lineTo(W-pad.r,y); c.stroke();
+      c.fillStyle=cl.text; c.font=`9px var(--mono,monospace)`;
+      c.textAlign='right';
+      c.fillText((f*maxV*100).toFixed(0)+'%', pad.l-3, y+3);
+    });
+    // x labels
+    labels.forEach((lbl,i)=>{
+      const x = pad.l+i*step;
+      c.fillStyle=cl.text; c.font=`bold 9px var(--font,sans-serif)`;
+      c.textAlign='center';
+      c.fillText(lbl.length>10?lbl.slice(0,9)+'…':lbl, x, H-pad.b+12);
+    });
+    // lines
+    datasets.forEach(ds=>{
+      c.strokeStyle=ds.color; c.lineWidth=2;
+      c.beginPath();
+      let started=false;
+      ds.data.forEach((v,i)=>{
+        if(v==null)return;
+        const x=pad.l+i*step, y=pad.t+drawH*(1-v/maxV);
+        if(!started){c.moveTo(x,y);started=true;}else c.lineTo(x,y);
+        // dot
+        c.fillStyle=ds.color;
+        c.beginPath(); c.arc(x,y,3,0,Math.PI*2); c.fill();
+        c.beginPath(); c.moveTo(x,y);
+      });
+      c.stroke();
+    });
+    // legend
+    let lx=pad.l, ly=H-pad.b+24;
+    datasets.forEach(ds=>{
+      if(lx+120>W){lx=pad.l;ly+=14;}
+      c.fillStyle=ds.color;
+      c.fillRect(lx,ly,10,10);
+      c.fillStyle=cl.text; c.font=`9px var(--font,sans-serif)`;
+      c.textAlign='left';
+      const lbl=ds.label.length>16?ds.label.slice(0,15)+'…':ds.label;
+      c.fillText(lbl, lx+13, ly+9);
+      lx+=Math.min(lbl.length*5.5+20, 130);
+    });
+  },
+
+  // Scatter
+  scatter(canvas, datasets, opts={}) {
+    const dpr = window.devicePixelRatio||1;
+    const W = canvas.offsetWidth||canvas.parentElement.offsetWidth||400;
+    const H = opts.height||220;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    canvas.style.height = H+'px';
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const cl = MC.colors();
+    c.clearRect(0,0,W,H);
+    const pad={l:40,r:10,t:10,b:60};
+    const allX=datasets.flatMap(d=>d.data.map(p=>p.x));
+    const allY=datasets.flatMap(d=>d.data.map(p=>p.y));
+    const minX=Math.min(...allX),maxX=Math.max(...allX,minX+0.01);
+    const minY=0,maxY=Math.max(...allY,0.01);
+    const drawW=W-pad.l-pad.r, drawH=H-pad.t-pad.b;
+    // grid
+    [0,0.25,0.5,0.75,1].forEach(f=>{
+      const y=pad.t+drawH*(1-f);
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath(); c.moveTo(pad.l,y); c.lineTo(W-pad.r,y); c.stroke();
+      c.fillStyle=cl.text; c.font=`9px var(--mono,monospace)`;
+      c.textAlign='right';
+      c.fillText((f*maxY).toFixed(0)+'%', pad.l-3, y+3);
+    });
+    // axis labels
+    c.fillStyle=cl.text; c.font=`9px var(--font,sans-serif)`;
+    c.textAlign='center';
+    c.fillText('Prima titular UF/mes', pad.l+drawW/2, H-4);
+    datasets.forEach(ds=>{
+      ds.data.forEach(p=>{
+        const x=pad.l+(p.x-minX)/(maxX-minX)*drawW;
+        const y=pad.t+drawH*(1-p.y/maxY);
+        c.fillStyle=ds.color+'cc';
+        c.beginPath(); c.arc(x,y,5,0,Math.PI*2); c.fill();
+      });
+    });
+    // legend
+    let lx=pad.l, ly=H-pad.b+14;
+    datasets.forEach(ds=>{
+      if(lx+100>W){lx=pad.l;ly+=12;}
+      c.fillStyle=ds.color; c.beginPath(); c.arc(lx+5,ly+4,4,0,Math.PI*2); c.fill();
+      c.fillStyle=cl.text; c.font=`9px var(--font,sans-serif)`; c.textAlign='left';
+      const lbl=ds.label.length>14?ds.label.slice(0,13)+'…':ds.label;
+      c.fillText(lbl,lx+12,ly+9); lx+=lbl.length*5.5+20;
+    });
+  },
+
+  // Spider/radar
+  radar(canvas, labels, datasets, opts={}) {
+    const dpr = window.devicePixelRatio||1;
+    const S = Math.min(canvas.offsetWidth||300, opts.size||280);
+    canvas.width = S*dpr; canvas.height = S*dpr;
+    canvas.style.height = S+'px';
+    const c = canvas.getContext('2d');
+    c.scale(dpr,dpr);
+    const cl = MC.colors();
+    c.clearRect(0,0,S,S);
+    const cx=S/2, cy=S/2, R=S/2-30;
+    const n=labels.length;
+    const angle=i=>-Math.PI/2+i*(2*Math.PI/n);
+    // grid circles
+    [0.25,0.5,0.75,1].forEach(f=>{
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath();
+      labels.forEach((_,i)=>{
+        const a=angle(i), x=cx+Math.cos(a)*R*f, y=cy+Math.sin(a)*R*f;
+        i===0?c.moveTo(x,y):c.lineTo(x,y);
+      });
+      c.closePath(); c.stroke();
+    });
+    // spokes & labels
+    labels.forEach((lbl,i)=>{
+      const a=angle(i);
+      c.strokeStyle=cl.grid; c.lineWidth=1;
+      c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R); c.stroke();
+      c.fillStyle=cl.text; c.font=`9px var(--font,sans-serif)`; c.textAlign='center';
+      c.fillText(lbl, cx+Math.cos(a)*(R+12), cy+Math.sin(a)*(R+12)+4);
+    });
+    // datasets
+    datasets.forEach(ds=>{
+      c.strokeStyle=ds.color; c.lineWidth=2;
+      c.fillStyle=ds.color+'22';
+      c.beginPath();
+      ds.data.forEach((v,i)=>{
+        const a=angle(i), r=(v/100)*R;
+        const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+        i===0?c.moveTo(x,y):c.lineTo(x,y);
+      });
+      c.closePath(); c.fill(); c.stroke();
+    });
+  }
+};
+
+// ═══════════════════════════════════════
+// BENCHMARK STATE & HELPERS
+// ═══════════════════════════════════════
+let bmState={selectedCia:null,currentPg:'p0',search:'',prevFilter:'',sortBy:'',
+  sortTable:{col:null,dir:1},sortTableCob:{col:null,dir:1},prevCob:''};
+
+const fUF=v=>v!=null?parseFloat(v).toFixed(3):'—';
+const fPctV=v=>v!=null?(parseFloat(v)*100).toFixed(0)+'%':'—';
+function priceCls(v,arr){const nums=arr.filter(x=>x!=null).map(Number);if(!nums.length||v==null)return '';const mn=Math.min(...nums),mx=Math.max(...nums);if(Number(v)<=mn)return 'lo';if(Number(v)>=mx)return 'hi';return 'mid';}
+function cobCls(v){if(v==null)return 'c-na';const n=parseFloat(v);if(n>=0.7)return 'c-hi';if(n>=0.5)return 'c-md';if(n>0)return 'c-lo';return 'c-na';}
+function prevPill(v){const t=(v||'').trim();const m={'Ambas':'pill-a','Isapre':'pill-i','Fonasa':'pill-f'};return `<span class="pill ${m[t]||'pill-a'}">${t}</span>`;}
+function dedStr(p){if(p.dedH)return `Hosp ${p.dedH}`;if(p.ded!=null)return `${parseFloat(p.ded).toFixed(2)} UF`;return '—';}
+
+function filteredPlans(){
+  let p=[...PLANS];
+  if(bmState.search){const q=bmState.search.toLowerCase();p=p.filter(x=>(x.cia+x.cli+x.nombre+x.prev).toLowerCase().includes(q));}
+  if(bmState.prevFilter){p=p.filter(x=>x.prev.trim()===bmState.prevFilter||x.prev.trim()==='Ambas');}
+  if(bmState.selectedCia){p=p.filter(x=>x.cia===bmState.selectedCia);}
+  return p;
+}
+
+function planCard(p,allPrices){
+  const clr=CIA_COLORS[p.cia]||'var(--pri)';
+  const varBadge=p.varProm!=null&&p.varProm!==0?`<span class="var-badge ${p.varProm>0?'var-up':'var-dn'}">${p.varProm>0?'↑':'↓'}${(Math.abs(p.varProm)*100).toFixed(1)}%</span>`:'';
+  return `<div class="pcard">
+    <div class="pcard-hdr"><div><div class="pcard-cia" style="color:${clr}">${p.cia}</div><div class="pcard-nm">${p.nombre}</div><div class="pcard-cli">📍 ${p.cli}</div></div><div>${prevPill(p.prev)}</div></div>
+    <div class="pcard-bod">
+      <div class="pf"><span class="pf-l">Capital</span><span class="pf-v">${p.cap?p.cap+' UF':'—'}</span></div>
+      <div class="pf"><span class="pf-l">Deducible</span><span class="pf-v">${dedStr(p)}</span></div>
+      <div class="pf"><span class="pf-l">BME Isapre</span><span class="pf-v">${p.bmeI!=null?(p.bmeI*100).toFixed(0)+'%':'—'}</span></div>
+      <div class="pf"><span class="pf-l">BME Fonasa</span><span class="pf-v">${p.bmeF!=null?(p.bmeF*100).toFixed(0)+'%':'—'}</span></div>
+      <div class="cobs">
+        <div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:2px">Coberturas Fonasa</div>
+        <div class="cob-row">
+          <div class="cob-item"><div class="cob-item-l">Amb</div><div class="cob-item-v ${cobCls(p.cobAF)}">${p.cobAF!=null?fPctV(p.cobAF):'—'}</div></div>
+          <div class="cob-item"><div class="cob-item-l">Hosp</div><div class="cob-item-v ${cobCls(p.cobHF)}">${p.cobHF!=null?fPctV(p.cobHF):'—'}</div></div>
+          <div class="cob-item"><div class="cob-item-l">Mat</div><div class="cob-item-v ${cobCls(p.cobMF)}">${p.cobMF!=null?fPctV(p.cobMF):'—'}</div></div>
+          <div class="cob-item"><div class="cob-item-l">Urg</div><div class="cob-item-v ${cobCls(p.cobUF)}">${p.cobUF!=null&&p.cobUF!==0?fPctV(p.cobUF):'—'}</div></div>
+        </div>
+      </div>
+      <div class="prices">
+        <div class="price-box"><div class="price-box-l">Desde</div><div class="price-box-v" style="font-size:12px">${p.precioD!=null?fUF(p.precioD):'—'}</div><div class="price-box-u">UF/mes</div></div>
+        <div class="price-box ${priceCls(p.precioU,allPrices)==='lo'?'best':''}"><div class="price-box-l">Titular</div><div class="price-box-v">${p.precioU!=null?fUF(p.precioU):'—'}</div><div class="price-box-u">UF/mes</div></div>
+        <div class="price-box"><div class="price-box-l">Doble</div><div class="price-box-v">${p.precioDo!=null?fUF(p.precioDo):'—'}</div><div class="price-box-u">UF/mes</div></div>
+      </div>
+    </div>
+    <div class="pcard-footer">${varBadge}<span style="font-size:9px;color:var(--muted);margin-left:auto">Fam. ${p.precioF!=null?fUF(p.precioF)+' UF':'—'}</span></div>
+  </div>`;
+}
+
+function renderKPIs(){
+  const fp=filteredPlans();const prices=fp.map(p=>p.precioU).filter(x=>x!=null).map(Number);
+  const minP=prices.length?Math.min(...prices):0,maxP=prices.length?Math.max(...prices):0,avgP=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:0;
+  const cias=[...new Set(fp.map(p=>p.cia))];
+  document.getElementById('kpiRow').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Planes</div><div class="kpi-v">${fp.length}</div><div class="kpi-n">${cias.length} aseguradoras</div></div>
+    <div class="kpi"><div class="kpi-l">Prima mínima</div><div class="kpi-v" style="color:var(--suc)">${minP.toFixed(3)}</div><div class="kpi-n">UF/mes titular</div></div>
+    <div class="kpi"><div class="kpi-l">Prima máxima</div><div class="kpi-v" style="color:var(--warn)">${maxP.toFixed(3)}</div><div class="kpi-n">UF/mes titular</div></div>
+    <div class="kpi"><div class="kpi-l">Prima promedio</div><div class="kpi-v">${avgP.toFixed(3)}</div><div class="kpi-n">UF/mes titular</div></div>
+    <div class="kpi"><div class="kpi-l">Sin Deducible</div><div class="kpi-v">${fp.filter(p=>p.ded===0).length}</div><div class="kpi-n">planes UF 0</div></div>
+    <div class="kpi"><div class="kpi-l">Cob. 80%+</div><div class="kpi-v">${fp.filter(p=>p.cobAF>=0.8||p.cobHF>=0.8).length}</div><div class="kpi-n">amb/hosp ≥80%</div></div>`;
+}
+
+function renderAllPlans(){
+  const fp=filteredPlans();let sorted=[...fp];
+  if(bmState.sortBy){const[col,dir]=bmState.sortBy.split('_');sorted.sort((a,b)=>{const va=a[col],vb=b[col];if(va==null)return 1;if(vb==null)return -1;return dir==='asc'?va-vb:vb-va;});}
+  const allPrices=PLANS.map(p=>p.precioU).filter(x=>x!=null);
+  document.getElementById('allPlans').innerHTML=sorted.length?sorted.map(p=>planCard(p,allPrices)).join(''):'<div class="empty"><p>Sin resultados</p></div>';
+  document.getElementById('planCount').textContent=sorted.length+' planes';
+}
+
+function renderPriceTable(){
+  const fp=filteredPlans();const allP=PLANS.map(p=>p.precioU).filter(x=>x!=null);
+  let sorted=[...fp];const st=bmState.sortTable;
+  if(st.col){sorted.sort((a,b)=>{const va=a[st.col],vb=b[st.col];if(va==null)return 1;if(vb==null)return -1;return typeof va==='string'?st.dir*va.localeCompare(vb,'es'):st.dir*(va-vb);});}
+  document.getElementById('tblCnt').textContent=fp.length+' planes';
+  document.getElementById('tbComp').innerHTML=sorted.map(p=>{
+    const vPct=p.varProm!=null?`<span style="font-size:9px;${p.varProm>0?'color:var(--warn)':'color:var(--suc)'}">${p.varProm>0?'↑':'↓'}${(Math.abs(p.varProm)*100).toFixed(1)}%</span>`:'—';
+    return `<tr><td><strong style="color:${CIA_COLORS[p.cia]||'var(--pri)'}">${p.cia}</strong></td><td>${p.cli}</td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis">${p.nombre}</td><td>${prevPill(p.prev)}</td><td class="num">${p.cap??'—'}</td><td class="num">${dedStr(p)}</td><td class="num">${p.bmeI!=null?(p.bmeI*100).toFixed(0)+'%':'—'}</td><td class="num">${p.bmeF!=null?(p.bmeF*100).toFixed(0)+'%':'—'}</td><td class="num ${priceCls(p.precioD,PLANS.map(x=>x.precioD).filter(x=>x))}">${p.precioD!=null?fUF(p.precioD):'—'}</td><td class="num ${priceCls(p.precioU,allP)}">${p.precioU!=null?fUF(p.precioU):'—'}</td><td class="num">${p.precioDo!=null?fUF(p.precioDo):'—'}</td><td class="num">${p.precioF!=null?fUF(p.precioF):'—'}</td><td class="num">${vPct}</td></tr>`;
+  }).join('')||'<tr><td colspan="13" class="empty"><p>Sin resultados</p></td></tr>';
+  document.querySelectorAll('#tblComp th').forEach(th=>{th.removeAttribute('data-s');if(th.dataset.col===st.col)th.setAttribute('data-s',st.dir===1?'asc':'desc');th.onclick=()=>{if(st.col===th.dataset.col)st.dir*=-1;else{st.col=th.dataset.col;st.dir=1;}renderPriceTable();};});
+}
+
+// ── COBERTURA FILTER STATE ──
+const cobFilters = {
+  minAmb: 0, minHosp: 0, minMat: 0, minUrg: 0,
+  minCap: 0, maxPrecio: 300,
+  cias: new Set(),   // empty = all
+  prev: '',          // '' | 'Isapre' | 'Fonasa'
+  urgencia: 'all',   // 'all' | 'si' | 'no'
+  maternidad: 'all', // 'all' | 'si'
+};
+
+function buildCobCiaChips(){
+  const cias = [...new Set(PLANS.map(p=>p.cia))].sort();
+  const wrap = document.getElementById('cobCiaChips');
+  if(!wrap) return;
+  wrap.innerHTML = cias.map(cia=>`
+    <button class="cob-cia-chip ${cobFilters.cias.size===0||cobFilters.cias.has(cia)?'on':''}"
+      style="${cobFilters.cias.size===0||cobFilters.cias.has(cia)?'background:'+( CIA_COLORS[cia]||'var(--pri)')+';':''}"
+      onclick="toggleCobCia('${cia.replace(/'/g,"\'")}')">
+      ${cia.replace('Seguros ','')}
+    </button>`).join('');
+}
+
+function toggleCobCia(cia){
+  if(cobFilters.cias.has(cia)){
+    cobFilters.cias.delete(cia);
+  } else {
+    cobFilters.cias.add(cia);
+  }
+  buildCobCiaChips();
+  renderCobTable();
+}
+
+function updateCobSlider(type, val){
+  val = parseFloat(val);
+  if(type==='Amb')  { cobFilters.minAmb=val/100;  document.getElementById('sliderAmbVal').textContent=val+'%'; }
+  if(type==='Hosp') { cobFilters.minHosp=val/100; document.getElementById('sliderHospVal').textContent=val+'%'; }
+  if(type==='Mat')  { cobFilters.minMat=val/100;  document.getElementById('sliderMatVal').textContent=val+'%'; }
+  if(type==='Urg')  { cobFilters.minUrg=val/100;  document.getElementById('sliderUrgVal').textContent=val+'%'; }
+  if(type==='Cap')  { cobFilters.minCap=val;       document.getElementById('sliderCapVal').textContent=val+' UF'; }
+  if(type==='Precio'){ cobFilters.maxPrecio=val;  document.getElementById('sliderPrecioVal').textContent=val>=300?'Sin límite':(val/100).toFixed(2)+' UF'; }
+  renderCobTable();
+}
+
+function setCobPrev(val, btnId){
+  cobFilters.prev = val;
+  document.querySelectorAll('[id^="prevChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById(btnId).classList.add('on');
+  renderCobTable();
+}
+
+function setCobUrg(val, btnId){
+  cobFilters.urgencia = val;
+  document.querySelectorAll('[id^="urgChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById(btnId).classList.add('on');
+  renderCobTable();
+}
+
+function setCobMat(val, btnId){
+  cobFilters.maternidad = val;
+  document.querySelectorAll('[id^="matChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById(btnId).classList.add('on');
+  renderCobTable();
+}
+
+function resetCobFilters(){
+  cobFilters.minAmb=0; cobFilters.minHosp=0; cobFilters.minMat=0; cobFilters.minUrg=0;
+  cobFilters.minCap=0; cobFilters.maxPrecio=300;
+  cobFilters.cias=new Set(); cobFilters.prev='';
+  cobFilters.urgencia='all'; cobFilters.maternidad='all';
+  // Reset sliders
+  ['sliderAmb','sliderHosp','sliderMat','sliderUrg','sliderCap','sliderPrecio'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value = id==='sliderPrecio'?300:0;
+  });
+  document.getElementById('sliderAmbVal').textContent='0%';
+  document.getElementById('sliderHospVal').textContent='0%';
+  document.getElementById('sliderMatVal').textContent='0%';
+  document.getElementById('sliderUrgVal').textContent='0%';
+  document.getElementById('sliderCapVal').textContent='0 UF';
+  document.getElementById('sliderPrecioVal').textContent='Sin límite';
+  document.querySelectorAll('[id^="prevChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById('prevChipAmbas')?.classList.add('on');
+  document.querySelectorAll('[id^="urgChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById('urgChipAll')?.classList.add('on');
+  document.querySelectorAll('[id^="matChip"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById('matChipAll')?.classList.add('on');
+  buildCobCiaChips();
+  renderCobTable();
+}
+
+function getCobFilteredPlans(pv){
+  const aKey=pv==='I'?'cobAI':'cobAF', hKey=pv==='I'?'cobHI':'cobHF';
+  const mKey=pv==='I'?'cobMI':'cobMF', uKey=pv==='I'?'cobUI':'cobUF';
+  return PLANS.filter(p=>{
+    // Aseguradora filter
+    if(cobFilters.cias.size>0 && !cobFilters.cias.has(p.cia)) return false;
+    // Sistema previsional
+    if(cobFilters.prev){
+      if(cobFilters.prev==='Isapre' && p.prev==='Fonasa') return false;
+      if(cobFilters.prev==='Fonasa' && p.prev==='Isapre') return false;
+    }
+    // Coverage minimums
+    if(cobFilters.minAmb>0 && (p[aKey]==null || p[aKey]<cobFilters.minAmb)) return false;
+    if(cobFilters.minHosp>0 && (p[hKey]==null || p[hKey]<cobFilters.minHosp)) return false;
+    if(cobFilters.minMat>0 && (p[mKey]==null || p[mKey]<cobFilters.minMat)) return false;
+    if(cobFilters.minUrg>0 && (p[uKey]==null || p[uKey]<cobFilters.minUrg)) return false;
+    // Capital min
+    if(cobFilters.minCap>0 && (p.cap==null || p.cap<cobFilters.minCap)) return false;
+    // Precio max
+    if(cobFilters.maxPrecio<300 && p.precioU!=null && p.precioU>(cobFilters.maxPrecio/100)) return false;
+    // Urgencia toggle
+    if(cobFilters.urgencia==='si' && (p[uKey]==null||p[uKey]<=0)) return false;
+    if(cobFilters.urgencia==='no' && p[uKey]!=null && p[uKey]>0) return false;
+    // Maternidad toggle
+    if(cobFilters.maternidad==='si' && (p[mKey]==null||p[mKey]<=0)) return false;
+    return true;
+  });
+}
+
+function getActiveFilterCount(){
+  let n=0;
+  if(cobFilters.minAmb>0)n++;
+  if(cobFilters.minHosp>0)n++;
+  if(cobFilters.minMat>0)n++;
+  if(cobFilters.minUrg>0)n++;
+  if(cobFilters.minCap>0)n++;
+  if(cobFilters.maxPrecio<300)n++;
+  if(cobFilters.cias.size>0)n++;
+  if(cobFilters.prev)n++;
+  if(cobFilters.urgencia!=='all')n++;
+  if(cobFilters.maternidad!=='all')n++;
+  return n;
+}
+
+function renderCobTable(){
+  const pv=document.getElementById('prevCob')?.value||'';
+  bmState.prevCob=pv;
+  const aKey=pv==='I'?'cobAI':'cobAF',hKey=pv==='I'?'cobHI':'cobHF';
+  const mKey=pv==='I'?'cobMI':'cobMF',uKey=pv==='I'?'cobUI':'cobUF';
+  const allP=PLANS.map(p=>p.precioU).filter(x=>x!=null);
+  let fp=getCobFilteredPlans(pv);
+  const st=bmState.sortTableCob;
+  if(st.col){
+    const key={cobAF:aKey,cobHF:hKey,cobMF:mKey,cobUF:uKey}[st.col]||st.col;
+    fp.sort((a,b)=>{const va=a[key],vb=b[key];if(va==null)return 1;if(vb==null)return -1;return typeof va==='string'?st.dir*va.localeCompare(vb,'es'):st.dir*(va-vb);});
+  }
+  // Update results bar
+  const el=document.getElementById('cobCount');if(el)el.textContent=fp.length;
+  const nf=getActiveFilterCount();
+  const af=document.getElementById('cobActiveFilters');
+  if(af)af.textContent=nf>0?`· ${nf} filtro${nf>1?'s':''} activo${nf>1?'s':''}`:'';
+  // Find max values for highlighting best
+  const maxAmb=Math.max(...fp.map(p=>p[aKey]||0));
+  const maxHosp=Math.max(...fp.map(p=>p[hKey]||0));
+  const maxCap=Math.max(...fp.map(p=>p.cap||0));
+
+  const bar=(v,isBest)=>{
+    if(v==null)return '<span style="color:var(--faint)">—</span>';
+    const pct=(v*100).toFixed(0);
+    const clr=v>=0.7?'var(--suc)':v>=0.5?'var(--gold)':v>0?'var(--warn)':'var(--faint)';
+    const best=isBest?'<span class="cob-badge-best">★</span>':'';
+    return `<div style="display:flex;align-items:center;gap:5px">
+      <span class="bar-wrap" style="width:80px">
+        <span class="bar-fill" style="width:${pct}%;background:${clr}"></span>
+      </span>
+      <span class="${cobCls(v)}" style="font-weight:700">${v>0?pct+'%':'—'}</span>${best}
+    </div>`;
+  };
+
+  document.getElementById('tbCob').innerHTML=fp.map(p=>{
+    const isTopAmb=(p[aKey]!=null&&p[aKey]===maxAmb&&maxAmb>0);
+    const isTopHosp=(p[hKey]!=null&&p[hKey]===maxHosp&&maxHosp>0);
+    const isTopCap=(p.cap!=null&&p.cap===maxCap&&maxCap>0);
+    const highlight=isTopAmb||isTopHosp?'cob-highlight':'';
+    return `<tr class="${highlight}">
+      <td><strong style="color:${CIA_COLORS[p.cia]||'var(--pri)'}">${p.cia}</strong></td>
+      <td style="font-size:10px">${p.cli}</td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:10px">${p.nombre}</td>
+      <td>${bar(p[aKey],isTopAmb)}</td>
+      <td>${bar(p[hKey],isTopHosp)}</td>
+      <td>${bar(p[mKey],false)}</td>
+      <td>${bar(p[uKey],false)}</td>
+      <td class="num" style="${isTopCap?'color:var(--suc);font-weight:700':''}">${p.cap??'—'}${isTopCap?' ★':''}</td>
+      <td class="num ${priceCls(p.precioU,allP)}">${p.precioU!=null?fUF(p.precioU):'—'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="9"><div class="empty"><p>Sin planes con esos filtros</p><p style="font-size:10px">Ajusta los sliders o limpia los filtros</p></div></td></tr>';
+
+  document.querySelectorAll('#tblCob th').forEach(th=>{
+    th.removeAttribute('data-s');
+    if(th.dataset.col===st.col)th.setAttribute('data-s',st.dir===1?'asc':'desc');
+    th.onclick=()=>{if(st.col===th.dataset.col)st.dir*=-1;else{st.col=th.dataset.col;st.dir=1;}renderCobTable();};
+  });
+}
+
+// Benchmark charts
+function buildBmCharts(){
+  const cias=[...new Set(PLANS.map(p=>p.cia))];
+  const avgByKey=key=>cias.map(c=>{const v=PLANS.filter(p=>p.cia===c).map(p=>p[key]).filter(x=>x!=null&&x!==0).map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;});
+  const colors=cias.map(c=>CIA_COLORS[c]||'#888');
+  // Prima bar
+  const cBar=document.getElementById('chBar');
+  if(cBar){MC.vbar(cBar,cias.map(c=>c.replace('Seguros ','')),avgByKey('precioU'),colors,{height:200});}
+  // Cob bar
+  const cCob=document.getElementById('chCob');
+  if(cCob){MC.vbar(cCob,cias.map(c=>c.replace('Seguros ','')),avgByKey('cobAF').map(v=>v*100),colors,{height:200});}
+  // Radar p2
+  const cRad=document.getElementById('chRadar');
+  if(cRad){
+    MC.radar(cRad,['Amb','Hosp','Mat','Urg'],cias.map(cia=>{
+      const plans=PLANS.filter(p=>p.cia===cia);
+      const avg=k=>{const v=plans.map(p=>p[k]).filter(x=>x!=null&&x!==0).map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length*100:0;};
+      return{label:cia.replace('Seguros ',''),data:[avg('cobAF'),avg('cobHF'),avg('cobMF'),avg('cobUF')],color:CIA_COLORS[cia]||'#888'};
+    }),{size:220});
+  }
+  // Scatter p2
+  const cScat=document.getElementById('chScatter');
+  if(cScat){
+    MC.scatter(cScat,cias.map(cia=>{
+      const plans=PLANS.filter(p=>p.cia===cia&&p.precioU!=null&&p.cobAF!=null);
+      return{label:cia.replace('Seguros ',''),data:plans.map(p=>({x:parseFloat(p.precioU),y:parseFloat(p.cobAF)*100})),color:CIA_COLORS[cia]||'#888'};
+    }),{height:220});
+  }
+  // Insurer radar
+  buildInsRadar();
+}
+
+function buildInsRadar(){
+  const cia=bmState.selectedCia; if(!cia) return;
+  const plans=PLANS.filter(p=>p.cia===cia); const clr=CIA_COLORS[cia]||'#007a7f';
+  const avg=k=>{const v=plans.map(p=>p[k]).filter(x=>x!=null&&x!==0).map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length*100:0;};
+  const cIns=document.getElementById('insRadar');
+  if(cIns)MC.radar(cIns,['Amb F','Hosp F','Mat F','Urg F','Amb I','Hosp I'],[{label:cia,data:[avg('cobAF'),avg('cobHF'),avg('cobMF'),avg('cobUF'),avg('cobAI'),avg('cobHI')],color:clr}],{size:200});
+}
+
+function renderInsurer(cia){
+  const plans=PLANS.filter(p=>p.cia===cia); const clr=CIA_COLORS[cia]||'var(--pri)';
+  document.getElementById('insName').textContent=cia; document.getElementById('insName').style.color=clr;
+  const prices=plans.map(p=>p.precioU).filter(x=>x!=null).map(Number);
+  const avgP=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:0,minP=prices.length?Math.min(...prices):0;
+  const clinics=[...new Set(plans.map(p=>p.cli))];
+  document.getElementById('insStats').innerHTML=`<div class="ins-stat"><div class="ins-stat-v">${plans.length}</div><div class="ins-stat-l">Planes</div></div><div class="ins-stat"><div class="ins-stat-v">${clinics.length}</div><div class="ins-stat-l">Clínicas</div></div><div class="ins-stat"><div class="ins-stat-v" style="color:var(--suc)">${minP.toFixed(3)}</div><div class="ins-stat-l">Prima mín.</div></div><div class="ins-stat"><div class="ins-stat-v">${avgP.toFixed(3)}</div><div class="ins-stat-l">Prima prom.</div></div>`;
+  document.getElementById('insClinics').innerHTML=clinics.map(c=>`<span class="pill pill-a">📍 ${c}</span>`).join('');
+  document.getElementById('insPlanTitle').textContent=`Planes de ${cia} (${plans.length})`;
+  const allPrices=PLANS.map(p=>p.precioU).filter(x=>x!=null);
+  document.getElementById('insPlans').innerHTML=plans.map(p=>planCard(p,allPrices)).join('');
+  setTimeout(buildInsRadar, 50);
+}
+
+// ═══════════════════════════════════════
+// RANKING STATE
+// ═══════════════════════════════════════
+let rkTier=1, rkTipo='Estandar', rkSeg='FN2';
+let rkSelected=new Set();
+
+function rkGetColor(k){return RK_CO_COLORS[k]||RK_CO_COLORS[k.split(' ')[0]]||'#888';}
+function rkGetData(){return RK_SCORES[String(rkTier)]?.[rkTipo]||{};}
+function rkGetCos(){return Object.keys(rkGetData());}
+function rkFiltered(){const all=rkGetCos();return rkSelected.size===0?all:all.filter(c=>rkSelected.has(c));}
+function rkSegIdx(s){return RK_SEGS.indexOf(s);}
+
+function rkBuildLegend(){
+  const cos=rkGetCos();
+  document.getElementById('rkLegend').innerHTML=cos.map(co=>`
+    <div class="leg-item ${rkSelected.size===0||rkSelected.has(co)?'selected':'dimmed'}" onclick="rkToggle('${co.replace(/'/g,"\\'")}')">
+      <span class="leg-dot" style="background:${rkGetColor(co)}"></span>
+      <span class="leg-label">${co}</span>
+    </div>`).join('');
+}
+
+function rkToggle(co){
+  if(rkSelected.has(co))rkSelected.delete(co);
+  else rkSelected.add(co);
+  if(rkSelected.size===0)rkSelected=new Set();
+  rkBuildLegend();rkUpdateAll();
+}
+
+function rkBuildKPI(){
+  const cos=rkFiltered();const idx=rkSegIdx(rkSeg);const data=rkGetData();
+  const ranked=cos.map(co=>({co,val:data[co]?.[idx]})).filter(x=>x.val!=null).sort((a,b)=>b.val-a.val);
+  document.getElementById('rkKpiRow').innerHTML=ranked.map((x,i)=>`
+    <div class="rk-kpi" style="--kpi-color:${rkGetColor(x.co)}">
+      <div class="rk-kpi-company">#${i+1} · ${rkTipo}</div>
+      <div class="rk-kpi-value">${(x.val*100).toFixed(1)}<span style="font-size:.9rem">%</span></div>
+      <div class="rk-kpi-label">${x.co}</div>
+    </div>`).join('');
+}
+
+function rkBuildBar(){
+  const cos=rkFiltered();const idx=rkSegIdx(rkSeg);const data=rkGetData();
+  const sorted=cos.map(co=>({co,val:data[co]?.[idx]??0})).sort((a,b)=>b.val-a.val);
+  const canvas=document.getElementById('rkBarChart');
+  if(!canvas)return;
+  MC.hbar(canvas,sorted.map(x=>x.co),sorted.map(x=>x.val),sorted.map(x=>rkGetColor(x.co)),{height:Math.max(sorted.length*38+40,120)});
+  document.getElementById('rkRankBadge').textContent=`${rkSeg} — ${rkTipo}`;
+}
+
+function rkBuildLine(){
+  const cos=rkFiltered();const idx=rkSegIdx(rkSeg);
+  const canvas=document.getElementById('rkLineChart');
+  if(!canvas)return;
+  MC.line(canvas, RK_TIPOS.map(t=>t==='Análisis Técnico'?'An.Tec':t),
+    cos.map(co=>({
+      label:co,
+      data:RK_TIPOS.map(tipo=>RK_SCORES[String(rkTier)]?.[tipo]?.[co]?.[idx]??null),
+      color:rkGetColor(co)
+    })),{height:280});
+  document.getElementById('rkLineBadge').textContent=rkSeg;
+}
+
+function rkBuildRankTable(){
+  const cos=rkFiltered();const data=rkGetData();const idx=rkSegIdx(rkSeg);
+  const sorted=cos.map(co=>({co,vals:RK_SEGS.map(s=>data[co]?.[RK_SEGS.indexOf(s)]??null)})).sort((a,b)=>(b.vals[idx]??0)-(a.vals[idx]??0));
+  const dSegs=['FN2','FE2','FJ2','FA2','A32','A50','A69'];
+  const dIdx=dSegs.map(s=>RK_SEGS.indexOf(s));
+  document.getElementById('rkTableBadge').textContent=rkTipo;
+  document.getElementById('rkTableHead').innerHTML=`<th>#</th><th>Compañía</th>`+dSegs.map(s=>`<th>${s}</th>`).join('');
+  document.getElementById('rkTableBody').innerHTML=sorted.map((row,i)=>`
+    <tr>
+      <td class="rk-rank-num ${i===0?'rk-rank-1':''}">${i+1}</td>
+      <td><span class="rk-dot" style="background:${rkGetColor(row.co)}"></span><span class="rk-co-name">${row.co}</span></td>
+      ${dIdx.map(di=>{const v=row.vals[di];if(v==null)return`<td style="color:var(--faint)">—</td>`;const pct=(v*100).toFixed(1);const hl=di===idx?'font-weight:800;color:var(--txt)':'';return`<td><div class="rk-score-wrap"><div class="rk-score-bar"><div class="rk-score-fill" style="width:${pct}%;background:${rkGetColor(row.co)}"></div></div><span class="rk-score-val" style="${hl}">${pct}%</span></div></td>`;}).join('')}
+    </tr>`).join('');
+}
+
+function rkBuildPriceTable(){
+  const rows=(RK_PRICES[String(rkTier)]||RK_PRICES['2']||[]);
+  document.getElementById('rkPriceBody').innerHTML=rows.map(r=>{
+    const co=r.co; const col=rkGetColor(co);
+    return `<tr><td><span class="rk-dot" style="background:${col}"></span><strong>${co}</strong></td><td style="font-size:9px;color:var(--muted)">${r.pr}</td>${r.vals.map((v,i)=>{if(v==null)return`<td style="color:var(--faint)">—</td>`;const isMin=v===Math.min(...r.vals.filter(x=>x!=null));const isMax=v===Math.max(...r.vals.filter(x=>x!=null));const cls=isMin?'rk-uf-lo':isMax?'rk-uf-hi':'rk-uf';const sel=RK_SEGS[i]===rkSeg?'background:var(--sf2);font-weight:700;':'';return`<td class="${cls}" style="${sel}">${v.toFixed(2)}</td>`;}).join('')}</tr>`;
+  }).join('');
+}
+
+function rkUpdateAll(){
+  document.getElementById('rkFilterInfo').textContent=`${typeof rkTier==='number'?'Tier '+rkTier:rkTier} · ${rkTipo} · ${rkSeg}`;
+  rkBuildKPI();rkBuildBar();rkBuildLine();rkBuildRankTable();rkBuildPriceTable();
+}
+
+// Selectors
+function rkToggleSelector(id){
+  const sel=document.getElementById(id);
+  const isOpen=sel.classList.contains('open');
+  document.querySelectorAll('.rk-selector').forEach(s=>s.classList.remove('open'));
+  if(!isOpen)sel.classList.add('open');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.rk-selector'))document.querySelectorAll('.rk-selector').forEach(s=>s.classList.remove('open'));});
+
+function rkSetTipo(t,el,label,codigo){
+  rkTipo=t;
+  document.querySelectorAll('#rkTipoSelect .rk-list-item').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.getElementById('rkTipoLabel').textContent=label||t;
+  document.getElementById('rkTipoCodigo').textContent=codigo||t;
+  document.getElementById('rkTipoSelector').classList.remove('open');
+  rkUpdateAll();
+}
+
+function rkSetSeg(s,el,label,codigo){
+  rkSeg=s;
+  document.querySelectorAll('#rkSegSelect .rk-list-item').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.getElementById('rkSegLabel').textContent=label||s;
+  document.getElementById('rkSegCodigo').textContent=codigo||s;
+  document.getElementById('rkSegSelector').classList.remove('open');
+  rkUpdateAll();
+}
+
+function setTier(t,btn){
+  rkTier=t;
+  document.querySelectorAll('.tier-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  rkSelected=new Set();
+  rkBuildLegend();rkUpdateAll();
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR & NAVIGATION
+// ═══════════════════════════════════════
+function buildSidebar(){
+  const cias=[...new Set(PLANS.map(p=>p.cia))].sort();
+  document.getElementById('ciaList').innerHTML=cias.map(cia=>{
+    const cnt=PLANS.filter(p=>p.cia===cia).length,c=CIA_COLORS[cia]||'#888';
+    return `<button class="cia-btn" data-cia="${cia}"><span class="dot" style="background:${c}"></span><span>${cia}</span><span class="cnt">${cnt}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.cia-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.cia-btn').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on'); bmState.selectedCia=btn.dataset.cia;
+      showPage('pIns'); renderInsurer(bmState.selectedCia);
+      document.getElementById('topTitle').textContent=btn.dataset.cia;
+      document.getElementById('topSub').textContent=PLANS.filter(p=>p.cia===btn.dataset.cia).length+' planes';
+    });
+  });
+}
+
+function showPage(pgId){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById(pgId)?.classList.add('on');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.pg===pgId));
+  bmState.currentPg=pgId;
+  const titles={p0:'Visión de Mercado',p1:'Comparador de Precios',p2:'Comparador de Coberturas',pRanking:'Ranking por Tier'};
+  const subs={p0:'36 planes · 8 aseguradoras',p1:'Tabla de precios',p2:'Coberturas detalladas',pRanking:'Scores por tipo y segmento'};
+  if(titles[pgId]){document.getElementById('topTitle').textContent=titles[pgId];document.getElementById('topSub').textContent=subs[pgId];}
+  if(pgId==='p0'){renderKPIs();renderAllPlans();document.querySelectorAll('.cia-btn').forEach(b=>b.classList.remove('on'));bmState.selectedCia=null;buildBmCharts();}
+  if(pgId==='p1')renderPriceTable();
+  if(pgId==='p2'){buildCobCiaChips();renderCobTable();buildBmCharts();}
+  if(pgId==='pRanking'){rkBuildLegend();rkUpdateAll();}
+}
+document.querySelectorAll('.nav-btn[data-pg]').forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.pg)));
+
+// Search & filters
+document.getElementById('globalSearch').addEventListener('input',e=>{
+  bmState.search=e.target.value;
+  if(bmState.currentPg==='p0'){renderKPIs();renderAllPlans();}
+  if(bmState.currentPg==='p1')renderPriceTable();
+  if(bmState.currentPg==='p2')renderCobTable();
+});
+document.getElementById('prevFilter').addEventListener('change',e=>{
+  bmState.prevFilter=e.target.value;
+  if(bmState.currentPg==='p0'){renderKPIs();renderAllPlans();}
+  if(bmState.currentPg==='p1')renderPriceTable();
+  if(bmState.currentPg==='p2')renderCobTable();
+});
+document.getElementById('sortBy').addEventListener('change',e=>{bmState.sortBy=e.target.value;renderAllPlans();});
+document.getElementById('prevCob').addEventListener('change',e=>{bmState.prevCob=e.target.value;renderCobTable();});
+
+// Theme
+const tgl=document.getElementById('tglDark');
+let dark=matchMedia('(prefers-color-scheme:dark)').matches;
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  tgl.classList.toggle('on',dark);
+  buildBmCharts();
+  if(bmState.currentPg==='pRanking')rkUpdateAll();
+}
+tgl.addEventListener('click',()=>{dark=!dark;applyTheme();});
+
+// ═══════════════════════════════════════
+// INIT — runs immediately, no external deps
+// ═══════════════════════════════════════
+buildSidebar();
+renderKPIs();
+renderAllPlans();
+renderPriceTable();
+buildCobCiaChips();
+renderCobTable();
+// Charts rendered after layout
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  buildBmCharts();
+  rkBuildLegend();
+  rkUpdateAll();
+}));
+</script>
+</body>
+</html>
